@@ -23,8 +23,34 @@
       Math.round(lerp(channel, [255,221,164][i], light*.60))).join(" ") + ")";
   };
 
+  function cameraPath(points) {
+    // The passage is halfway between the desk and the first gallery stop.
+    const times = points.map((_, index) => index === 0 ? 0 : index === 1 ? .5 : index - 1);
+    const slopes = points.slice(1).map((point, index) => point.map((value, axis) =>
+      (value - points[index][axis]) / (times[index + 1] - times[index])
+    ));
+    const tangents = points.map((point, index) => point.map((_, axis) => {
+      const before = slopes[index - 1]?.[axis] ?? 0;
+      const after = slopes[index]?.[axis] ?? 0;
+      return before * after > 0 ? 2 * before * after / (before + after) : 0;
+    }));
+
+    return position => {
+      const segment = position < 1 ? Math.floor(position * 2) : Math.floor(position) + 1;
+      if (segment >= points.length - 1) return points.at(-1).slice();
+      const span = times[segment + 1] - times[segment];
+      const t = (position - times[segment]) / span;
+      const blend = ease(t);
+      return points[segment].map((value, axis) =>
+        lerp(value, points[segment + 1][axis], blend)
+        + span * t * (1 - t) * ((1 - t) * tangents[segment][axis] - t * tangents[segment + 1][axis])
+      );
+    };
+  }
+
   function create(canvas, textures, {
-    interactiveBoards = false, interactiveBooks = false, roomSigns = {}, showRecognition = true, showAwards = false
+    interactiveBoards = false, interactiveBooks = false, roomSigns = {}, showRecognition = true, showAwards = false,
+    continuousCamera = false
   } = {}) {
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return null;
@@ -33,6 +59,7 @@
     let labelAspect = 1;
     const surfaces = [];
     const boards = [];
+    const cameraPaths = new Map();
 
     function project(point) {
       const relative = subtract(point, eye);
@@ -637,9 +664,21 @@
         if (i === 8) return [stops[i] - 1.05, 2.39, landscape ? 5.5 : 6];
         return [focusX(i), 2.11, i === 11 ? galleryDistance + .3 : galleryDistance];
       };
+      const passageEye = [.2, 2.27, 7.15], passageLook = [.33, 1.91, .25];
       let look;
-      if (index === 0) {
-        const passageEye = [.2, 2.27, 7.15], passageLook = [.33, 1.91, .25];
+      if (continuousCamera) {
+        if (!cameraPaths.has(landscape)) {
+          const eyePoints = stops.map((_, i) => cameraAt(i));
+          const lookPoints = stops.map((_, i) => lookAt(i));
+          eyePoints.splice(1, 0, passageEye);
+          lookPoints.splice(1, 0, passageLook);
+          cameraPaths.set(landscape, { eyeAt: cameraPath(eyePoints), lookAt: cameraPath(lookPoints) });
+        }
+        const path = cameraPaths.get(landscape);
+        eye = path.eyeAt(p);
+        look = path.lookAt(p);
+        if (index > 0) eye[2] += Math.sin(t * Math.PI) ** 2 * (next <= 6 ? .36 : .65);
+      } else if (index === 0) {
         eye = t < .5 ? mixPoint(cameraAt(0), passageEye, ease(t*2)) : mixPoint(passageEye, cameraAt(1), ease((t-.5)*2));
         look = t < .5 ? mixPoint(lookAt(0), passageLook, ease(t*2)) : mixPoint(passageLook, lookAt(1), ease((t-.5)*2));
       } else {
