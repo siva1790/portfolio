@@ -566,6 +566,8 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
+  <link rel="stylesheet" href="project-navigation.css">
+  <script src="project-navigation.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -576,6 +578,14 @@
     </nav>
   </header>
 
+  <nav class="project-navigation" aria-label="Case study navigation" data-project="deloitte-modernization">
+    <a class="project-return" href="plain.html#project-deloitte-modernization" data-project-back><span aria-hidden="true">←</span> Back to <span data-project-view>Plain view</span></a>
+    <ol aria-label="Breadcrumb">
+      <li><a href="plain.html" data-project-home data-project-view>Plain view</a></li>
+      <li><a href="plain.html#featured-work" data-project-work>Selected work</a></li>
+      <li aria-current="page">Deloitte.com modernization</li>
+    </ol>
+  </nav>
   <main id="main">
     <section class="hero">
       <div class="container">
@@ -907,8 +917,8 @@
     <section class="section">
       <div class="container">
         <div class="case-next">
-          <a class="button" href="index.html#featured-work">← Back to selected work</a>
-          <a class="button button-primary" href="chandra-ai-case-study.html">Next: Chandra PWA →</a>
+          <a class="button" href="plain.html#project-deloitte-modernization" data-project-back>← Back to selected work</a>
+          <a class="button button-primary" href="chandra-ai-case-study.html" data-project-next>Next: Chandra PWA →</a>
         </div>
       </div>
     </section>

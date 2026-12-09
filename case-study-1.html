@@ -466,6 +466,8 @@
       html { scroll-behavior: auto; }
     }
   </style>
+  <link rel="stylesheet" href="project-navigation.css">
+  <script src="project-navigation.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -476,6 +478,14 @@
     </nav>
   </header>
 
+  <nav class="project-navigation" aria-label="Case study navigation" data-project="travel-portal">
+    <a class="project-return" href="plain.html#project-travel-portal" data-project-back><span aria-hidden="true">←</span> Back to <span data-project-view>Plain view</span></a>
+    <ol aria-label="Breadcrumb">
+      <li><a href="plain.html" data-project-home data-project-view>Plain view</a></li>
+      <li><a href="plain.html#featured-work" data-project-work>Selected work</a></li>
+      <li aria-current="page">Travel portal</li>
+    </ol>
+  </nav>
   <main id="content">
     <header class="hero">
       <div class="container">
@@ -727,8 +737,8 @@
     <section class="section">
       <div class="container">
         <div class="case-next case-next-split">
-          <a class="button" href="index.html#featured-work">← Back to selected work</a>
-          <a class="button button-primary" href="deloitte-dmod-case-study.html">Next: DMOD modernization →</a>
+          <a class="button" href="plain.html#project-travel-portal" data-project-back>← Back to selected work</a>
+          <a class="button button-primary" href="deloitte-dmod-case-study.html" data-project-next>Next: DMOD modernization →</a>
         </div>
       </div>
     </section>

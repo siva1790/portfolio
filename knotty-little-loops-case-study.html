@@ -54,6 +54,8 @@
     @media(max-width:900px){.knotty-hero-visual,.logo-grid,.collateral-grid{grid-template-columns:1fr}.insight-grid{grid-template-columns:1fr}.palette-grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:620px){.knotty-hero-visual{padding:18px}.palette-grid{grid-template-columns:repeat(2,1fr)}.brand-row{grid-template-columns:1fr}.brand-row>div{border-left:0;border-top:1px solid var(--color-line)}.brand-row>div:first-child{border-top:0}.case-next,.footer-wrap{flex-direction:column}.footer-links{flex-wrap:wrap}.ds-button{width:100%}}
   </style>
+  <link rel="stylesheet" href="project-navigation.css">
+  <script src="project-navigation.js" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -64,7 +66,15 @@
   </nav>
 </header>
 
-<main id="main">
+<nav class="project-navigation" aria-label="Case study navigation" data-project="knotty-little-loops">
+    <a class="project-return" href="plain.html#project-knotty-little-loops" data-project-back><span aria-hidden="true">←</span> Back to <span data-project-view>Plain view</span></a>
+    <ol aria-label="Breadcrumb">
+      <li><a href="plain.html" data-project-home data-project-view>Plain view</a></li>
+      <li><a href="plain.html#featured-work" data-project-work>Selected work</a></li>
+      <li aria-current="page">Knotty Little Loops</li>
+    </ol>
+  </nav>
+  <main id="main">
   <section class="case-hero">
     <div class="ds-container">
       <p class="ds-eyebrow">Case study: crochet brand identity</p>
@@ -275,8 +285,8 @@
           <p class="ds-body">Follow the brand on <a href="https://instagram.com/knottylittleloops" target="_blank" rel="noopener">Instagram</a>.</p>
         </div>
         <div class="case-next">
-          <a class="ds-button" href="index.html#featured-work">Back to selected work</a>
-          <a class="ds-button ds-button-primary" href="palette-studio-case-study.html">Next: Palette Studio →</a>
+          <a class="ds-button" href="plain.html#project-knotty-little-loops" data-project-back>Back to selected work</a>
+          <a class="ds-button ds-button-primary" href="palette-studio-case-study.html" data-project-next>Next: Palette Studio →</a>
         </div>
       </div>
     </div>

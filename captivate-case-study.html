@@ -76,6 +76,8 @@
     @media(max-width:620px){.container{width:min(calc(100% - 30px),var(--max))}.nav-note{display:none}.hero{padding-block:54px 52px}.hero-visual{padding:18px 10px}.section{padding-block:56px}.facts,.evidence-grid,.themes,.ui-grid,.outcome-grid{grid-template-columns:1fr}.heuristic-row,.mapping-row{grid-template-columns:1fr}.heuristic-row>div,.mapping-row>div{border-left:0;border-top:1px solid var(--line)}.heuristic-row>div:first-child,.mapping-row>div:first-child{border-top:0}.problem-row{grid-template-columns:1fr}.problem-side{padding:18px}.arrow{min-height:36px;transform:rotate(90deg)}.mock-metrics{grid-template-columns:1fr}.mock-row{grid-template-columns:1fr}.blueprint-frame img{width:min(1100px,300vw)}.blueprint-disclosure,.next-steps,.ui-visual{padding:20px}.solution-head{grid-template-columns:48px minmax(0,1fr);gap:14px}.solution-number{width:42px;height:42px}.ui-tabs{overflow-x:auto}.prototype-footer{align-items:flex-start;flex-direction:column;gap:8px}.case-next,.footer-wrap{flex-direction:column}.footer-links{flex-wrap:wrap}.button{width:100%}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
+  <link rel="stylesheet" href="project-navigation.css">
+  <script src="project-navigation.js" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -86,7 +88,15 @@
   </nav>
 </header>
 
-<main id="main">
+<nav class="project-navigation" aria-label="Case study navigation" data-project="gallery">
+    <a class="project-return" href="plain.html#project-gallery" data-project-back><span aria-hidden="true">←</span> Back to <span data-project-view>Plain view</span></a>
+    <ol aria-label="Breadcrumb">
+      <li><a href="plain.html" data-project-home data-project-view>Plain view</a></li>
+      <li><a href="plain.html#featured-work" data-project-work>Selected work</a></li>
+      <li aria-current="page">Captivate</li>
+    </ol>
+  </nav>
+  <main id="main">
   <section class="hero">
     <div class="container">
       <p class="eyebrow">Case study: enterprise visit coordination</p>
@@ -375,8 +385,8 @@
   <section class="section">
     <div class="container">
       <div class="case-next">
-        <a class="button" href="index.html#featured-work">← Back to selected work</a>
-        <a class="button button-primary" href="case-study-1.html">Next: Travel portal →</a>
+        <a class="button" href="plain.html#project-gallery" data-project-back>← Back to selected work</a>
+        <a class="button button-primary" href="case-study-1.html" data-project-next>Next: Travel portal →</a>
       </div>
     </div>
   </section>

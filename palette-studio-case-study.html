@@ -55,6 +55,8 @@
     @media(max-width:900px){.evidence-grid,.feature-grid,.timeline-grid,.ai-flow{grid-template-columns:1fr}.screenshot-row{display:flex;overflow-x:auto;padding-bottom:var(--space-3)}.screenshot-card{flex:0 0 260px}}
     @media(max-width:620px){.palette-hero-visual{padding:14px}.comparison-row{grid-template-columns:1fr}.comparison-row>div{border-left:0;border-top:1px solid var(--color-line)}.comparison-row>div:first-child{border-top:0}.case-next,.footer-wrap{flex-direction:column}.footer-links{flex-wrap:wrap}.ds-button{width:100%}}
   </style>
+  <link rel="stylesheet" href="project-navigation.css">
+  <script src="project-navigation.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -66,6 +68,14 @@
     </nav>
   </header>
 
+  <nav class="project-navigation" aria-label="Case study navigation" data-project="palette-studio">
+    <a class="project-return" href="plain.html#project-palette-studio" data-project-back><span aria-hidden="true">←</span> Back to <span data-project-view>Plain view</span></a>
+    <ol aria-label="Breadcrumb">
+      <li><a href="plain.html" data-project-home data-project-view>Plain view</a></li>
+      <li><a href="plain.html#featured-work" data-project-work>Selected work</a></li>
+      <li aria-current="page">Palette Studio</li>
+    </ol>
+  </nav>
   <main id="main">
     <section class="case-hero">
       <div class="ds-container">
@@ -216,8 +226,8 @@
           <blockquote class="ds-callout">The most valuable outcome was confidence: a designer can identify a workflow problem, use AI as a collaborator, make product decisions and ship a practical tool to a real design community.</blockquote>
           <a class="resource-link" href="https://medium.com/design-bootcamp/i-built-a-figma-plugin-with-claude-heres-the-honest-messy-deeply-satisfying-story-325390a88618" target="_blank" rel="noopener">Read the original build story</a>
           <div class="case-next">
-            <a class="ds-button" href="index.html#featured-work">Back to selected work</a>
-            <a class="ds-button ds-button-primary" href="captivate-case-study.html">Next: Captivate →</a>
+            <a class="ds-button" href="plain.html#project-palette-studio" data-project-back>Back to selected work</a>
+            <a class="ds-button ds-button-primary" href="captivate-case-study.html" data-project-next>Next: Captivate →</a>
           </div>
         </div>
       </div>
