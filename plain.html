@@ -10,7 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="project-navigation.css">
+  <script src="portfolio-view.js?v=responsive"></script>
   <style>
+    [data-phone] .portfolio-views { display: none; }
+    @media (max-width: 599px), (max-width: 959px) and (max-height: 479px) {
+      .portfolio-views { display: none; }
+    }
     :root {
       --canvas: #f7f5f2;
       --surface: #fff;

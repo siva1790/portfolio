@@ -1,4 +1,6 @@
 (() => {
+  if (window.PortfolioView?.phone) return;
+
   const root = document.documentElement;
   const stage = document.querySelector(".studio-stage");
   const canvas = stage.querySelector("canvas");
