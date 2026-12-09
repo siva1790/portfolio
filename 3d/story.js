@@ -34,7 +34,7 @@
   ]);
   let frame = 0;
   let refreshPending = true;
-  let layouts = [];
+  let cardsInFlow = false;
   let beats = [];
   let layoutKey = "";
   let fontReady = false;
@@ -58,18 +58,16 @@
     return { index, next, from, to, fraction: clamp((top - from.start) / Math.max(distance, 1)) };
   }
 
-  function highlight(index, part = 0, pageCount = 1) {
-    const key = [index, part, pageCount].join("/");
-    if (key === previous) return;
-    previous = key;
+  function highlight(index) {
+    if (index === previous) return;
+    previous = index;
     const chapter = chapters[index];
     const group = chapter.dataset.group;
     sectionLinks.forEach(link => {
       if (group === link.dataset.nav) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
-    const title = group === "work" ? copies[index].querySelector("h2").textContent : chapter.dataset.room;
-    sceneLabel.textContent = pageCount > 1 ? title + " · " + (part + 1) + " of " + pageCount : title;
+    sceneLabel.textContent = group === "work" ? copies[index].querySelector("h2").textContent : chapter.dataset.room;
   }
 
   function setCard(copy, opacity, active) {
@@ -80,6 +78,19 @@
     if (opacity > 0) copy.style.setProperty("--copy-opacity", opacity);
   }
 
+  function fitCards() {
+    root.classList.remove("studio-card-flow");
+    copies.forEach(copy => copy.classList.remove("studio-copy-compact"));
+    const overflows = copy => copy.scrollHeight > copy.clientHeight || copy.scrollWidth > copy.clientWidth;
+    copies.filter(overflows).forEach(copy => copy.classList.add("studio-copy-compact"));
+    cardsInFlow = copies.some(overflows);
+    root.classList.toggle("studio-card-flow", cardsInFlow);
+    if (cardsInFlow) {
+      copies.forEach(copy => setCard(copy, 1, true));
+      notes.removeAttribute("aria-hidden");
+    }
+  }
+
   function refresh() {
     root.classList.toggle("studio-ready", Boolean(animated));
     root.classList.toggle("motion-ready", Boolean(animated && motion.matches));
@@ -88,35 +99,17 @@
     const key = [innerWidth, innerHeight, headerHeight, landscape.matches, fontReady].join("/");
     const changed = key !== layoutKey;
     const previous = changed && beats.length ? scrollPosition(scrollY) : null;
-    if (animated && changed) {
-      layouts.flat().forEach(page => page.remove());
-      copies.forEach(copy => copy.remove());
-      layouts = chapters.map((chapter, index) => {
-        if (chapter.classList.contains("studio-contact-single")) {
-          chapter.append(copies[index]);
-          return [copies[index]];
-        }
-        const pages = window.StudioPages.build(copies[index], chapter);
-        chapter.style.setProperty("--page-count", pages.length);
-        return pages;
-      });
-    }
+    if (animated && changed) fitCards();
     layoutKey = key;
-    beats = chapters.flatMap((chapter, scene) => {
-      const bounds = chapter.getBoundingClientRect();
-      const start = scene === 0 ? 0 : bounds.top + scrollY - headerHeight;
-      if (!animated) return [{ scene, start, part: 0 }];
-      const pages = layouts[scene];
-      const last = scene === chapters.length - 1;
-      const span = last ? Math.max(0, bounds.height - innerHeight + headerHeight) : bounds.height;
-      const step = span / Math.max(1, last ? pages.length - 1 : pages.length);
-      return pages.map((copy, part) => ({ scene, part, start: start + step * part, copy }));
-    });
+    beats = chapters.map((chapter, scene) => ({
+      scene,
+      start: scene === 0 ? 0 : chapter.getBoundingClientRect().top + scrollY - headerHeight,
+      copy: copies[scene]
+    }));
     if (previous) {
-      const sameScene = beats.filter(beat => beat.scene === previous.from.scene);
-      const start = sameScene[Math.min(previous.from.part, sameScene.length - 1)];
-      const end = beats[beats.indexOf(start) + 1] ?? start;
-      const top = start.start + (end.start - start.start) * previous.fraction;
+      const start = beats[previous.index].start;
+      const end = beats[previous.next]?.start ?? start;
+      const top = start + (end - start || Math.max(1, innerHeight - headerHeight)) * previous.fraction;
       if (Math.abs(top - scrollY) > 1) window.scrollTo({ top, behavior: "instant" });
       cameraPosition = undefined;
     }
@@ -163,35 +156,33 @@
     const atContact = current.scene === chapters.length - 1;
     const enteringContact = from.scene !== to.scene && to.scene === chapters.length - 1;
     root.toggleAttribute("data-contact-card", atContact);
-    const pageCount = layouts[current.scene].length;
-    const detail = !motion.matches ? .5 : from.scene === to.scene
-      ? (from.part + (next === index ? 0 : fraction)) / pageCount
-      : (current.part + (current === from ? clamp(fraction / .62) : 0)) / pageCount;
+    const detail = !motion.matches ? .5 : current === from ? clamp(fraction / .62) : 0;
     loadArtwork(current.scene);
-    highlight(current.scene, current.part, pageCount);
+    highlight(current.scene);
 
     // The contact card changes position and color, so fade its copy on its own background.
     const outgoing = 1 - ease(clamp((phase - (enteringContact ? .30 : .36)) / .20));
     const incoming = ease(clamp((phase - (enteringContact ? .50 : .44)) / .20));
-    const showPrompt = from.scene === 0 && from.part === 0 && phase < .40;
+    const showPrompt = from.scene === 0 && (motion.matches ? phase : fraction) < .40;
     scrollPrompt.hidden = !showPrompt;
     root.toggleAttribute("data-scroll-prompt", showPrompt);
-    const notesOpacity = from.scene !== 0 ? 0 : to.scene === 0 ? 1 : outgoing;
-    notes.style.setProperty("--notes-opacity", notesOpacity);
-    notes.classList.toggle("in-frame", notesOpacity > .001);
-    root.toggleAttribute("data-at-desk", notesOpacity > .001);
-    if (notesOpacity >= .95) notes.removeAttribute("aria-hidden");
-    else notes.setAttribute("aria-hidden", "true");
-    beats.forEach(({ copy }, stop) => {
-      const opacity = stop === index ? outgoing : stop === next ? incoming : 0;
-      const hasFocus = copy === current.copy && copy.contains(document.activeElement);
-      setCard(copy, opacity, opacity >= .95 || (opacity > 0 && hasFocus));
-      if (focusNextStep && stop === 1 && opacity >= .95) {
-        focusNextStep = false;
-        copy.tabIndex = -1;
-        copy.focus({ preventScroll: true });
-      }
-    });
+    root.toggleAttribute("data-at-desk", from.scene === 0 && outgoing > .001);
+    if (!cardsInFlow) {
+      const notesOpacity = from.scene === 0 ? outgoing : 0;
+      notes.style.setProperty("--notes-opacity", notesOpacity);
+      notes.classList.toggle("in-frame", notesOpacity > .001);
+      notes.toggleAttribute("aria-hidden", notesOpacity < .95);
+      beats.forEach(({ copy }, stop) => {
+        const opacity = stop === index ? outgoing : stop === next ? incoming : 0;
+        const hasFocus = copy === current.copy && copy.contains(document.activeElement);
+        setCard(copy, opacity, opacity >= .95 || (opacity > 0 && hasFocus));
+      });
+    }
+    if (focusNextStep && current.scene === 1 && !current.copy.inert) {
+      focusNextStep = false;
+      current.copy.tabIndex = -1;
+      current.copy.focus({ preventScroll: true });
+    }
 
     const aspect = landscape.matches ? .72 : .5;
     const key = [cameraPosition.toFixed(4), aspect, detail.toFixed(2)].join("/");
