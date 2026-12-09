@@ -114,6 +114,9 @@ a:hover { color: var(--green-hover); }
   display: block; min-height: calc(var(--beat-height) * var(--page-count, 1)); border-top: 0; padding: 0;
 }
 .studio-ready .studio-project { --beat-height: max(17rem, 68svh); }
+.studio-single-cards.studio-ready :is(#desk, #leadership, #writing) {
+  --beat-height: max(22rem, 96svh);
+}
 .studio-ready #contact { min-height: calc(var(--beat-height) * (var(--page-count, 1) - 1) + 100dvh - var(--header)); }
 .studio-ready #contact.studio-contact-single { min-height: calc(100dvh - var(--header)); }
 .studio-ready .studio-still { display: none; }
