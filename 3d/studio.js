@@ -50,7 +50,7 @@
 
   function create(canvas, textures, {
     interactiveBoards = false, interactiveBooks = false, roomSigns = {}, showRecognition = true, showAwards = false,
-    continuousCamera = false
+    continuousCamera = false, softCorners = false
   } = {}) {
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return null;
@@ -73,9 +73,66 @@
       ctx.closePath();
     }
 
-    function fill(points, color) {
-      path(points.map(project));
+    function convexOutline(points) {
+      const sorted = points.slice().sort(([x1, y1], [x2, y2]) => x1 - x2 || y1 - y2);
+      const chain = ordered => {
+        const side = [];
+        for (const [x, y] of ordered) {
+          while (side.length > 1) {
+            const [ax, ay] = side[side.length - 2];
+            const [bx, by] = side[side.length - 1];
+            if ((bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0) break;
+            side.pop();
+          }
+          side.push([x, y]);
+        }
+        return side.slice(0, -1);
+      };
+      return chain(sorted).concat(chain(sorted.reverse()));
+    }
+
+    function roundedOutline(points, radius, silhouette = false) {
+      if (!softCorners || !radius) return null;
+      const depth = dot(subtract(center(points), eye), forward);
+      const size = Math.min(8, radius * focal / Math.max(depth, .12));
+      if (size < .55) return null;
+      const projected = points.map(project);
+      const contour = silhouette ? convexOutline(projected) : projected;
+      if (contour.length < 3) return null;
+      const outline = new Path2D();
+      contour.forEach(([x, y], index) => {
+        const edge = ([nx, ny]) => {
+          const dx = nx - x, dy = ny - y;
+          const fraction = Math.min(.3, size / Math.hypot(dx, dy));
+          return [x + dx * fraction, y + dy * fraction];
+        };
+        const before = edge(contour[(index + contour.length - 1) % contour.length]);
+        const after = edge(contour[(index + 1) % contour.length]);
+        if (index === 0) outline.moveTo(...before);
+        else outline.lineTo(...before);
+        outline.quadraticCurveTo(x, y, ...after);
+      });
+      outline.closePath();
+      return outline;
+    }
+
+    function fill(points, color, radius = 0) {
       ctx.fillStyle = color;
+      const outline = roundedOutline(points, radius);
+      if (outline) ctx.fill(outline);
+      else {
+        path(points.map(project));
+        ctx.fill();
+      }
+    }
+
+    function surfaceRect(x, y, w, h, radius) {
+      if (!softCorners) {
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
       ctx.fill();
     }
 
@@ -92,8 +149,12 @@
     const wallRect = (x, y, z, w, h) => [[x,y+h,z],[x+w,y+h,z],[x+w,y,z],[x,y,z]];
     const floorRect = (x, y, z, w, d) => [[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d]];
 
-    function add(points, color, draw) {
-      surfaces.push({ points, color, draw, depth: dot(subtract(center(points), eye), forward) });
+    function add(points, color, draw, outline) {
+      surfaces.push({ points, color, draw, outline, depth: dot(subtract(center(points), eye), forward) });
+    }
+
+    function addSoft(points, color, radius = .046) {
+      add(points, color, () => fill(points, color, radius));
     }
 
     function addLinkSurface(index, frame, hitSize = 0) {
@@ -107,21 +168,25 @@
         [[0,1,2,3],[0,0,-1]], [[4,5,6,7],[0,0,1]], [[0,4,7,3],[-1,0,0]],
         [[1,5,6,2],[1,0,0]], [[3,2,6,7],[0,1,0]], [[0,1,5,4],[0,-1,0]]
       ];
+      // Share one rounded silhouette across the visible faces so adjoining edges stay joined.
+      const middle = w + h + d - Math.max(w, h, d) - Math.min(w, h, d);
+      const outline = roundedOutline(points, Math.min(.052, middle * .17), true);
       sides.forEach(([corners, normal], index) => {
         const face = corners.map(corner => points[corner]);
-        if (dot(subtract(eye, face[0]), normal) > 0) add(face, colors[index]);
+        if (dot(subtract(eye, face[0]), normal) > 0) add(face, colors[index], null, outline);
       });
     }
 
-    function loft(lower, upper, sides, top) {
+    function loft(lower, upper, sides, top, radius = 0) {
+      const outline = radius ? roundedOutline(lower.concat(upper), radius, true) : null;
       lower.forEach((point, index) => {
         const next = (index + 1) % lower.length;
-        add([point, lower[next], upper[next], upper[index]], sides[index % sides.length]);
+        add([point, lower[next], upper[next], upper[index]], sides[index % sides.length], null, outline);
       });
-      if (top) add(upper, top);
+      if (top) add(upper, top, null, outline);
     }
 
-    function ring(x, y, z, radius, sides = 12) {
+    function ring(x, y, z, radius, sides = softCorners ? 18 : 12) {
       return Array.from({ length: sides }, (_, index) => {
         const angle = index / sides * Math.PI * 2;
         return [x + Math.cos(angle) * radius, y, z + Math.sin(angle) * radius];
@@ -142,7 +207,7 @@
         painter();
         ctx.restore();
         labelAspect = previousAspect;
-      });
+      }, roundedOutline(points, .035));
     }
 
     function label(text, x, y, size, color, maxWidth, weight = 500) {
@@ -252,9 +317,9 @@
           const x = .064 + (i % 2) * .309;
           const y = .13 + Math.floor(i / 2) * .40;
           ctx.fillStyle = "#6e463446";
-          ctx.fillRect(x + .018, y + .025, .273, .325);
+          surfaceRect(x + .018, y + .025, .273, .325, .016);
           ctx.fillStyle = i % 2 ? "#efd4a5" : "#f6dfac";
-          ctx.fillRect(x, y, .273, .325);
+          surfaceRect(x, y, .273, .325, .016);
           path([[x+.232,y+.325],[x+.273,y+.271],[x+.273,y+.325]]);
           ctx.fillStyle = "#d5b483";
           ctx.fill();
@@ -265,9 +330,9 @@
           ctx.fillRect(x + .04, y + .199, .109, .014);
         }
         ctx.fillStyle = "#6e463446";
-        ctx.fillRect(.696, .23, .255, .575);
+        surfaceRect(.696, .23, .255, .575, .018);
         ctx.fillStyle = "#f4e7d1";
-        ctx.fillRect(.679, .21, .255, .575);
+        surfaceRect(.679, .21, .255, .575, .018);
         label("VISIT FLOW", .707, .32, .044, "#1b7444", .198, 600);
         ctx.fillStyle = "#9eae95";
         ctx.fillRect(.755, .405, .064, .272);
@@ -280,7 +345,7 @@
       const wood = paint("#80533f", "#644031", "#a5714e");
       box(-5.94, 1.022, .37, 4.82, .071, 1.62, paint("#9e6b4b", "#794c38", "#bd865b"));
       const desktop = floorRect(-5.9, 1.13, .41, 4.74, 1.54);
-      loft(floorRect(-5.94, 1.093, .37, 4.82, 1.62), desktop, ["#bb805a","#a36e4c","#c8976e","#c18a62"]);
+      loft(floorRect(-5.94, 1.093, .37, 4.82, 1.62), desktop, ["#bb805a","#a36e4c","#c8976e","#c18a62"], null, .052);
       panel(desktop, () => {
         ctx.fillStyle = "#c4956e";
         ctx.fillRect(0, 0, 1, 1);
@@ -314,7 +379,7 @@
         ctx.fillStyle = "#9e8a73";
         for (let row = 0; row < 3; row++) {
           for (let column = 0; column < 13; column++) {
-            ctx.fillRect(.05 + column * .071, .16 + row * .24, .048, .117);
+            surfaceRect(.05 + column * .071, .16 + row * .24, .048, .117, .009);
           }
         }
       });
@@ -337,7 +402,9 @@
       add(screen, null, () => {
         // Project each part of the wireframe onto the screen plane so it shares all four corners.
         const shape = (points, color) => fill(points.map(point), color);
-        const rect = (a,b,width,height,color) => shape([[a,b],[a+width,b],[a+width,b+height],[a,b+height]],color);
+        const rect = (a,b,width,height,color,radius = .012) => fill(
+          [[a,b],[a+width,b],[a+width,b+height],[a,b+height]].map(point), color, radius
+        );
         fill(screen, "#f5f4ee");
         rect(0, 0, 1, .13, "#dddcd4");
         [.057,.092,.127].forEach(a => rect(a,.035,.02,.036,"#afb4a7"));
@@ -351,7 +418,7 @@
           rect(a+.026,.716,.119,.027,"#afbdb1");
           rect(a+.026,.779,.087,.023,"#afbdb1");
         });
-      });
+      }, roundedOutline(screen, .032));
     }
 
     function paintPlantsAndLamp(progress, light) {
@@ -368,9 +435,9 @@
         const tip = [x + sway * (y - 1.4), y, depth];
         const base = [-5.45, 1.45, .88];
         const bend = mixPoint(base, tip, .58);
-        add([base, [bend[0] - .095, bend[1] + .08, bend[2]], tip,
+        addSoft([base, [bend[0] - .095, bend[1] + .08, bend[2]], tip,
           [bend[0] + .11, bend[1] + .044, bend[2] + .036]],
-          ["#617256", "#556e54", "#728066", "#708159", "#4d644a"][i]);
+          ["#617256", "#556e54", "#728066", "#708159", "#4d644a"][i], .018);
       });
       const brass = paint("#806d54", "#62513e", "#b0a081");
       const [lampX,lampZ] = deskLamp;
@@ -387,11 +454,11 @@
       const chair = paint("#664e3e", "#49392f", "#8b6b53");
       box(-4.91, .50, 2.12, .94, .081, .73, chair);
       loft(floorRect(-4.88,.574,2.15,.88,.665),floorRect(-4.84,.651,2.18,.80,.60),
-        ["#495b4b","#405043","#576652","#4b5b4d"], "#677662");
+        ["#495b4b","#405043","#576652","#4b5b4d"], "#677662", .048);
       const back = [[-4.89,.66,2.82],[-4.89,1.17,2.86],[-4.83,1.29,2.9],[-4.64,1.32,2.93],
         [-4.24,1.32,2.93],[-4.04,1.29,2.9],[-3.97,1.17,2.86],[-3.97,.66,2.82]];
-      loft(back, back.map(([x,y,z]) => [x,y,z+.084]), ["#526252","#415043","#697764"], "#596b58");
-      add(back, "#73816e");
+      loft(back, back.map(([x,y,z]) => [x,y,z+.084]), ["#526252","#415043","#697764"], "#596b58", .038);
+      addSoft(back, "#73816e", .038);
       [[-4.87,2.19],[-4.08,2.19],[-4.87,2.75],[-4.08,2.75]].forEach(([x, depth]) => {
         box(x, 0, depth, .075, .54, .075, chair);
       });
@@ -410,11 +477,11 @@
       const frame = rectangle(0, .09);
       if (interactiveBoards) addLinkSurface(index, frame);
       const shadow = lerp(.06, .155, focus);
-      add(wallRect(x + shadow, y - shadow, .045, 3.99, 2.46), "#81523a30");
-      add(wallRect(x + shadow*.63, y - shadow*.63, .046, 3.96, 2.45), "#81523a36");
-      add(frame, "#775640");
-      add(rectangle(.044, .092), "#b18b68");
-      add(rectangle(.062, .094), "#f2e9d9");
+      addSoft(wallRect(x + shadow, y - shadow, .045, 3.99, 2.46), "#81523a30");
+      addSoft(wallRect(x + shadow*.63, y - shadow*.63, .046, 3.96, 2.45), "#81523a36");
+      addSoft(frame, "#775640", .065);
+      addSoft(rectangle(.044, .092), "#b18b68");
+      addSoft(rectangle(.062, .094), "#f2e9d9", .036);
       const image = textures.gallery[index];
       const screenW = w - .36, screenH = 1.97;
       const screen = wallRect(x + .18, y + .26, z + .10, screenW, screenH).map(turn);
@@ -462,8 +529,8 @@
       const backZ = z + direction * .29;
       const contour = [[x-.36,.55,backZ],[x-.36,1.04,backZ],[x-.27,1.15,backZ],
         [x+.27,1.15,backZ],[x+.36,1.04,backZ],[x+.36,.55,backZ]];
-      loft(contour, contour.map(([a,b,c]) => [a,b,c+.07]), [fabric,"#4d5b4c","#61725f"], fabric);
-      add(contour, fabric);
+      loft(contour, contour.map(([a,b,c]) => [a,b,c+.07]), [fabric,"#4d5b4c","#61725f"], fabric, .038);
+      addSoft(contour, fabric, .038);
       [-.26,.26].forEach(dx => [-.24,.24].forEach(dz => box(x + dx, 0, z + dz, .073, .48, .073, oak)));
     }
 
@@ -471,7 +538,7 @@
       wallTitle(33.19, 3.39, 1.85, roomSigns.leadership || "THE ROUND TABLE");
       const spots = [[31.33,1.01,-1],[33.57,1.01,-1],[31.32,2.44,1],[33.62,2.38,1]];
       const studioWood = paint("#88634d", "#624533", "#ab7e59");
-      fill(floorRect(30.34, .004, .58, 4.3, 2.83), "#a6755535");
+      fill(floorRect(30.34, .004, .58, 4.3, 2.83), "#a6755535", .11);
       spots.forEach(([x,z,dir], index) => {
         contactShadow(x,z,.51,.23);
         chair(x,z,dir,index === activity ? "#8b9a78" : "#60715c");
@@ -545,7 +612,15 @@
         if (avatar?.naturalWidth) {
           const width = .88;
           const height = width * 1.10 / 1.50 * (avatar.naturalHeight / avatar.naturalWidth);
-          ctx.drawImage(avatar,(1-width)/2,(1-height)/2,width,height);
+          const x = (1 - width) / 2, y = (1 - height) / 2;
+          if (softCorners) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(x, y, width, height, .025);
+            ctx.clip();
+          }
+          ctx.drawImage(avatar, x, y, width, height);
+          if (softCorners) ctx.restore();
         }
       });
       framedPrint(46.31,1.39,2.94,1.61,() => {
@@ -579,7 +654,7 @@
         credentialBoard(51.51,() => {
           label("Awards",.105,.20,.103,"#1b7444",.79,600);
           ctx.fillStyle = "#dce7d1";
-          ctx.fillRect(.07,.255,.86,.31);
+          surfaceRect(.07,.255,.86,.31,.022);
           const awardText = (text,y,color="#634e3e") => label(text,.105,y,.073,color,.79,500);
           awardText("Outstanding",.348,"#174f34");
           awardText("Performance Award",.434,"#174f34");
@@ -610,8 +685,8 @@
         }
         return points;
       };
-      add(arch(1.13,depth),"#b29575");
-      add(arch(1.025,depth+.012),"#ecdcc2");
+      addSoft(arch(1.13,depth),"#b29575",.065);
+      addSoft(arch(1.025,depth+.012),"#ecdcc2",.052);
       const opening = arch(.935,depth+.026);
       add(opening,null,() => {
         ctx.save();
@@ -630,7 +705,7 @@
         fill([distant(-.93,.05,0),distant(.93,.05,0),distant(.58,.05,-1.35),distant(-.61,.05,-1.35)],"#d9c198");
         fill(wallRect(x-.415,.05,depth-1.34,.83,2.47),"#fbefd0");
         ctx.restore();
-      });
+      }, roundedOutline(opening, .042));
       if (lightAmount > 0) {
         fill([[x-.8,.01,.18],[x+.85,.01,.18],[x+1.28,.01,2.7],[x-.22,.01,2.50]],
           "rgb(254 222 164 / " + lightAmount*.26 + ")");
@@ -729,8 +804,13 @@
       }
       surfaces.sort((a, b) => b.depth - a.depth);
       for (const surface of surfaces) {
+        if (surface.outline) {
+          ctx.save();
+          ctx.clip(surface.outline);
+        }
         if (surface.draw) surface.draw();
         else fill(surface.points, surface.color);
+        if (surface.outline) ctx.restore();
       }
       if (deskLight > 0) glow(deskLamp[0], 1.86, deskLamp[1], .40, "rgb(255 207 123 / " + deskLight*.54 + ")");
       if (tableLight > 0) glow(32.46,2.89,1.48,.54,"rgb(255 222 149 / " + tableLight*.51 + ")");

@@ -26,6 +26,7 @@
     interactiveBoards: true,
     interactiveBooks: true,
     continuousCamera: true,
+    softCorners: true,
     showRecognition: false,
     showAwards: true,
     roomSigns: { leadership: leadership.dataset.room, reading: writing.dataset.room, about: about.dataset.room, aboutSubtitle: about.dataset.roomSubtitle }
@@ -154,17 +155,18 @@
     if (cameraMoving) schedule();
     else cameraPosition = targetPosition;
 
-    const current = phase < .5 ? from : to;
-    const atContact = current.scene === chapters.length - 1;
-    const enteringContact = from.scene !== to.scene && to.scene === chapters.length - 1;
+    const enteringContact = from.scene !== to.scene && to.scene === last;
+    const handoff = enteringContact ? .62 : .5;
+    const current = phase < handoff ? from : to;
+    const atContact = current.scene === last;
     root.toggleAttribute("data-contact-card", atContact);
     const detail = !motion.matches ? .5 : current === from ? clamp(fraction / .62) : 0;
     loadArtwork(current.scene);
     highlight(current.scene);
 
     // The contact card changes position and color, so fade its copy on its own background.
-    const outgoing = 1 - ease(clamp((phase - (enteringContact ? .30 : .36)) / .20));
-    const incoming = ease(clamp((phase - (enteringContact ? .50 : .44)) / .20));
+    const outgoing = 1 - ease(clamp((phase - (enteringContact ? handoff - .20 : .36)) / .20));
+    const incoming = ease(clamp((phase - (enteringContact ? handoff : .44)) / .20));
     const showPrompt = from.scene === 0 && (motion.matches ? phase : fraction) < .40;
     scrollPrompt.hidden = !showPrompt;
     root.toggleAttribute("data-scroll-prompt", showPrompt);
