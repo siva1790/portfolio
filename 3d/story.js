@@ -33,7 +33,7 @@
   });
   const boardLinks = window.StudioBoardLinks.create(boardLayer, canvas, [
     ...projects.map(project => ({ title: project.querySelector("h2").textContent, href: project.querySelector(".studio-primary").href })),
-    ...articles.map(article => ({ href: article.href, label: "Read article: " + article.textContent }))
+    ...articles.map(article => ({ href: article.href, target: article.target, label: "Read article: " + article.textContent }))
   ]);
   let frame = 0;
   let refreshPending = true;
