@@ -62,7 +62,7 @@
     .decision{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.decision>div{padding:18px;border-radius:10px;background:#fff;border:1px solid var(--line)}.decision small{display:block;margin-bottom:6px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.decision p{margin:0;font-size:.9rem}
     .ui-visual{margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:#eef2ef}.ui-top{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:15px;border-radius:10px;background:#18211b;color:#fff}.ui-tabs{display:flex;gap:6px;margin:12px 0}.ui-tabs span{padding:8px 11px;border:1px solid #d6ded8;border-radius:8px;background:#fff;font-size:.72rem}.ui-tabs span.active{background:#18211b;color:#fff}.ui-content{padding:20px;border:1px solid #d9e0da;border-radius:12px;background:#fff}.ui-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.ui-card{padding:14px;border-radius:9px;background:#f5f7f5;font-size:.72rem}.ui-card b{display:block;font-size:.85rem}.ui-card .status{display:inline-block;margin-top:8px;padding:3px 6px;border-radius:99px;background:var(--green-soft);color:var(--green-deep);font-size:.62rem;font-weight:700}
     .mapping-table{margin-top:34px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.mapping-row{display:grid;grid-template-columns:1.15fr 1.1fr 1.4fr;border-top:1px solid var(--line)}.mapping-row:first-child{border-top:0;background:#18211b;color:#fff;font-weight:700}.mapping-row>div{padding:17px;border-left:1px solid var(--line)}.mapping-row>div:first-child{border-left:0}.mapping-row p{margin:0;font-size:.88rem}
-    .prototype{width:100%;margin-top:34px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:#fff}.prototype iframe{position:absolute;inset:0;display:block;width:1440px;height:900px;border:0;transform-origin:top left}.prototype-window{position:relative;width:100%;overflow:hidden;background:#f4f6f3;--scroll-thumb-size:20%;--scroll-thumb-top:0%}.prototype-scrollbar{position:absolute;top:8px;right:5px;bottom:8px;z-index:5;width:8px;border-radius:999px;background:rgba(23,33,27,.08);opacity:0;transition:opacity .16s ease;pointer-events:none}.prototype-scrollbar-thumb{position:absolute;top:var(--scroll-thumb-top);right:0;width:100%;height:var(--scroll-thumb-size);min-height:34px;border-radius:999px;background:#858b87;pointer-events:auto;cursor:grab}.prototype-scrollbar-thumb:active{cursor:grabbing}.prototype-window:hover .prototype-scrollbar,.prototype-window:focus-within .prototype-scrollbar,.prototype-window.is-dragging .prototype-scrollbar{opacity:1}.prototype-footer{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:16px 20px;border-top:1px solid var(--line);font-size:.85rem}.prototype-footer a{color:var(--green);font-weight:700}
+    .prototype{width:100%;margin-top:34px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:#fff}.prototype iframe{position:absolute;inset:0;display:block;width:1280px;height:900px;border:0;transform-origin:top left}.prototype-window{position:relative;width:100%;overflow:hidden;background:#f4f6f3;--scroll-thumb-size:20%;--scroll-thumb-top:0%}.prototype-scrollbar{position:absolute;top:8px;right:5px;bottom:8px;z-index:5;width:8px;border-radius:999px;background:rgba(23,33,27,.08);opacity:0;transition:opacity .16s ease;pointer-events:none}.prototype-scrollbar-thumb{position:absolute;top:var(--scroll-thumb-top);right:0;width:100%;height:var(--scroll-thumb-size);min-height:34px;border-radius:999px;background:#858b87;pointer-events:auto;cursor:grab}.prototype-scrollbar-thumb:active{cursor:grabbing}.prototype-window:hover .prototype-scrollbar,.prototype-window:focus-within .prototype-scrollbar,.prototype-window.is-dragging .prototype-scrollbar{opacity:1}.prototype-footer{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:16px 20px;border-top:1px solid var(--line);font-size:.85rem}.prototype-footer a{color:var(--green);font-weight:700}
     .outcome-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}.outcome{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.outcome strong{display:block;margin-bottom:8px;font-family:Arial,Helvetica,sans-serif;font-size:1.2rem}.outcome p{margin:0}
     .next-steps{margin-top:36px;padding:28px;border-radius:var(--radius);background:#18211b;color:#fff}.next-steps h3,.next-steps strong{color:#fff}.next-steps p,.next-steps li{color:#d3dbd5}
     .case-next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:48px;padding-top:34px;border-top:1px solid var(--line)}
@@ -342,13 +342,13 @@
     <div class="container section-label">
       <div class="section-index">06 · Prototype</div>
       <div>
-        <div class="copy"><p class="eyebrow">Clickable experience</p><h2>The prototype demonstrates a shared platform with role-based workspaces.</h2><p>It includes the requester journey from discovery to service confirmation, plus a role switcher that reveals coordinator, service-owner and admin workspaces inside the same Captivate shell. These views show assignment, SLA risk, service queues, dependency checks, reporting and the six improvement priorities for the next iteration.</p></div>
+        <div class="copy"><p class="eyebrow">Clickable experience</p><h2>The prototype demonstrates a shared platform with role-based workspaces.</h2><p>It includes the requester journey from discovery to service confirmation, plus a role switcher that reveals coordinator, service-owner and admin workspaces inside the same Captivate shell. These views show assignment, SLA risk, service queues, dependency checks and reporting, along with proposed admin tools for locations, services and access.</p></div>
         <div class="prototype">
           <div class="prototype-window">
             <iframe src="captivate-design.html?embedded=1" title="Captivate clickable prototype"></iframe>
             <div class="prototype-scrollbar" aria-hidden="true"><div class="prototype-scrollbar-thumb"></div></div>
           </div>
-          <div class="prototype-footer"><span>Responsive interactive prototype, scaled to fit the available width.</span><a href="captivate-design.html">Open full-screen prototype →</a></div>
+          <div class="prototype-footer"><span>Desktop prototype, scaled to fit the available width.</span><a href="captivate-design.html">Open full-screen prototype →</a></div>
         </div>
       </div>
     </div>
@@ -404,7 +404,7 @@
   </div>
 </footer>
 <script>
-  const nativePrototype = { width: 1440, height: 900 };
+  const nativePrototype = { width: 1280, height: 900 };
 
   function fitEmbeddedPrototype(viewport, maximumScale = 1) {
     const frame = viewport.querySelector('iframe');
@@ -417,7 +417,7 @@
   }
 
   function fitAllEmbeddedPrototypes() {
-    document.querySelectorAll('.prototype-window').forEach(viewport => fitEmbeddedPrototype(viewport, .72));
+    document.querySelectorAll('.prototype-window').forEach(viewport => fitEmbeddedPrototype(viewport));
   }
 
   document.querySelectorAll('.prototype-window').forEach(viewport => {

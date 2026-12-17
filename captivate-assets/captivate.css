@@ -1,0 +1,122 @@
+body {margin:0;background:#f4f9fc}
+body:has([data-theme=dark]) {background:#08172d}
+html.embedded {scrollbar-width:none}
+html.embedded::-webkit-scrollbar {display:none}
+@font-face{font-family:CaptivateInter;src:url(captivate-inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.cap-desktop-viewport {width:100%;overflow-x:auto}
+#captivate-mock {
+  width:1280px;
+  --cap-page-a:#f4f9fc; --cap-page-b:#f7f9f2; --cap-surface:#fff; --cap-panel:#f7f9f2;
+  --cap-ink:#222; --cap-title:#041e42; --cap-muted:#53565a; --cap-link:#005587;
+  --cap-border:#dce3ea; --cap-control:#75787b; --cap-success:#046a38; --cap-success-bg:#f1f6e4;
+  --cap-info:#e3f3fd; --cap-warning:#a05b00; --cap-warning-bg:#fff4dc;
+  --cap-error:#9b2c22; --cap-error-bg:#fbe3e1; --cap-error-border:#a43a3a;
+  --cap-primary:#046a38; --cap-white:#fff; --cap-tab:#041e42; --cap-focus:#005587;
+  --cap-nav-a:#041e42; --cap-nav-b:#005587; --cap-nav-panel:#0a2a55; --cap-nav-border:#8fa6c4;
+  --cap-nav-text:#d0d0ce; --cap-accent:#86bc25; --cap-shadow:0 5px 20px #041e4209;
+  --cap-hero:linear-gradient(110deg,var(--cap-success-bg),var(--cap-info));
+  color:var(--cap-ink); background:linear-gradient(var(--cap-page-a),var(--cap-page-b));
+  font:14px/1.48 CaptivateInter,Inter,system-ui,sans-serif; color-scheme:light;
+  min-height:100vh; margin-inline:auto; overflow:clip;
+}
+#captivate-mock[data-theme=dark] {
+  --cap-page-a:#08172d; --cap-page-b:#0a1c22; --cap-surface:#0f1e36; --cap-panel:#14263f;
+  --cap-ink:#e8eef5; --cap-title:#fff; --cap-muted:#a9b5c4; --cap-link:#62b5e5;
+  --cap-border:#25405f; --cap-control:#6b82a3; --cap-success:#a4d037; --cap-success-bg:#14301f;
+  --cap-info:#0f3550; --cap-warning:#f5b642; --cap-warning-bg:#3a2d0a;
+  --cap-error:#ff8a80; --cap-error-bg:#3a1512; --cap-error-border:#b94a4a;
+  --cap-tab:#0076a8; --cap-focus:#62b5e5; --cap-shadow:0 5px 20px #0002;
+  --cap-hero:linear-gradient(110deg,#12301f,#0f2b45); color-scheme:dark;
+}
+#captivate-mock *,#captivate-mock *::before,#captivate-mock *::after {box-sizing:border-box}
+#captivate-mock :is(h1,h2,h3,p,ul,ol,dl,dd) {margin:0}
+#captivate-mock h1 {font-size:32px;font-weight:800;line-height:1.14;letter-spacing:-.035em;color:var(--cap-title);margin:5px 0 7px}
+#captivate-mock h2 {font-size:21px;line-height:1.22;color:var(--cap-title);letter-spacing:-.025em;margin-bottom:5px}
+#captivate-mock h3 {font-size:15px;line-height:1.35}
+#captivate-mock :is(button,input,select,textarea) {font:inherit}
+#captivate-mock button {color:inherit}
+#captivate-mock :is(button,input,select,textarea,summary):focus-visible {outline:2px solid var(--cap-focus);outline-offset:2px}
+#captivate-mock .cap-top :focus-visible {outline-color:var(--cap-white)}
+.cap-top {min-height:68px;padding:10px 32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;color:var(--cap-white);background:linear-gradient(90deg,var(--cap-nav-a),var(--cap-nav-b))}
+.cap-brand,.cap-tools,.cap-split {display:flex;align-items:center;gap:10px}
+.cap-tools {justify-self:end}
+.cap-brand {font-size:18px;font-weight:800;letter-spacing:-.025em}
+.cap-brand span {width:25px;height:25px;border:4px solid var(--cap-accent);border-right-color:transparent;border-radius:50%;rotate:-25deg}
+.cap-top nav,.cap-tabs,.cap-actions {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#captivate-mock .cap-navitem {color:var(--cap-nav-text);background:none;border:0;border-radius:9px;min-height:41px;padding:0 11px;font-size:12px;font-weight:700;white-space:nowrap}
+#captivate-mock .cap-navitem[aria-current] {color:var(--cap-white);background:var(--cap-nav-a);box-shadow:inset 0 0 0 .75px var(--cap-accent)}
+#captivate-mock .cap-role span {color:var(--cap-nav-text);display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+#captivate-mock .cap-role select {color:var(--cap-white);background:var(--cap-nav-b);border:0;border-radius:3px;font-size:13px;font-weight:700;max-width:135px}
+.cap-avatar {display:grid;place-items:center;min-width:34px;height:34px;border-radius:999px;background:var(--cap-accent);color:var(--cap-nav-a);font-weight:800;font-size:12px}
+#captivate-mock .cap-icon {display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--cap-nav-border);border-radius:50%;color:var(--cap-white);background:var(--cap-nav-panel)}
+.cap-icon svg {width:18px;height:18px}
+#cap-main {max-width:1280px;margin:auto;padding:27px 32px 32px;display:grid;gap:16px}
+.cap-pagehead {display:flex;justify-content:space-between;align-items:flex-start;gap:10px 18px;padding:5px 0 9px}
+.cap-eyebrow {display:block;font-size:11px;font-weight:800;letter-spacing:.105em;text-transform:uppercase;color:var(--cap-link)}
+.cap-meta {font-size:12px;color:var(--cap-muted)}
+.cap-sub {color:var(--cap-muted)}
+.cap-panel {min-width:0;padding:20px;background:var(--cap-surface);border:1px solid var(--cap-border);border-radius:18px;box-shadow:var(--cap-shadow)}
+.cap-panel-sm {padding:13px 16px;border-radius:12px}
+.cap-kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cap-kpi {padding:15px 17px;display:grid;align-content:start}
+.cap-kpi strong {font-size:30px;color:var(--cap-title);line-height:1.13;letter-spacing:-.045em}
+.cap-kpi small {color:var(--cap-link);font-size:11px;font-weight:700;margin-top:9px}
+.cap-layout {display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.cap-layout-alt {grid-template-columns:minmax(0,1fr) minmax(0,2.45fr)}
+.cap-stack,.cap-list {display:grid;gap:10px}
+.cap-list {margin-top:15px}
+.cap-row {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.74fr) minmax(0,.86fr) auto auto;align-items:center;gap:9px;padding:11px;border:1px solid var(--cap-border);border-radius:11px}
+.cap-row strong,.cap-item strong {display:block}
+.cap-row strong {font-size:12px}
+.cap-row .cap-meta {font-size:11px}
+.cap-item {display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--cap-border);border-radius:11px;background:var(--cap-surface)}
+.cap-item div {min-width:0;overflow-wrap:anywhere}
+.cap-item > :last-child:is(button,.cap-pill) {margin-left:auto}
+.cap-item > span:first-child:not(.cap-pill) {flex-shrink:0}
+.cap-spot {display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--cap-info);color:var(--cap-link);font-weight:800}
+.cap-spot.cap-warn {background:var(--cap-warning-bg);color:var(--cap-warning)}
+.cap-spot.cap-good {background:var(--cap-success-bg);color:var(--cap-success)}
+.cap-pill {display:inline-block;padding:4px 8px;border-radius:999px;background:var(--cap-info);color:var(--cap-link);font-size:11px;font-weight:800;line-height:1.25}
+.cap-pill.cap-warn,.cap-alert.cap-warn {background:var(--cap-warning-bg);color:var(--cap-warning)}
+.cap-pill.cap-good,.cap-alert.cap-good {background:var(--cap-success-bg);color:var(--cap-success)}
+.cap-alert {padding:13px 14px;border-radius:10px;background:var(--cap-info);color:var(--cap-link)}
+.cap-alert.cap-error {background:var(--cap-error-bg);color:var(--cap-error)}
+#captivate-mock .cap-button {display:inline-flex;justify-content:center;align-items:center;gap:5px;min-height:38px;padding:7px 11px;border:1px solid var(--cap-control);border-radius:9px;background:var(--cap-surface);font-size:12px;font-weight:750;text-align:center}
+#captivate-mock .cap-primary {background:var(--cap-primary);color:var(--cap-white);border-color:var(--cap-primary)}
+#captivate-mock .cap-quiet {min-height:34px;border-color:transparent;background:transparent;color:var(--cap-link);padding:5px 1px}
+#captivate-mock button:not(:disabled):hover {filter:brightness(.92)}
+#captivate-mock button:disabled {opacity:.57}
+.cap-split {justify-content:space-between;min-width:0}
+.cap-visit {justify-content:flex-start}
+.cap-visit > .cap-pill {margin-left:auto}
+.cap-tabs {width:fit-content;padding:5px}
+#captivate-mock .cap-tab {border:0;border-radius:9px;background:transparent;color:var(--cap-muted);min-height:37px;padding:7px 11px;font-size:12px;font-weight:750}
+#captivate-mock .cap-tab[aria-selected=true] {background:var(--cap-tab);color:var(--cap-white)}
+.cap-hero {background:var(--cap-hero)}
+.cap-hero-grid {display:grid;grid-template-columns:1fr minmax(0,1.05fr);gap:14px;align-items:center}
+.cap-mini-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cap-mini {min-width:0;padding:10px;background:var(--cap-surface);border:1px solid var(--cap-border);border-radius:10px}
+.cap-mini strong {display:block;margin:3px 0;font-size:17px;color:var(--cap-title)}
+.cap-mini progress {display:block;width:100%;height:7px;accent-color:var(--cap-success);margin-top:7px}
+.cap-timeline {list-style:none;padding:1px 0 1px 14px;border-left:1px solid var(--cap-border);margin-top:15px!important;display:grid;gap:13px}
+.cap-timeline li {position:relative}
+.cap-timeline li::before {content:"";position:absolute;left:-18px;top:7px;width:7px;height:7px;background:var(--cap-success);border-radius:50%}
+.cap-field-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.cap-three {grid-template-columns:repeat(3,minmax(0,1fr))}
+.cap-field {display:grid;gap:4px;font-size:12px;font-weight:750}
+#captivate-mock .cap-field :is(input,select,textarea) {width:100%;min-height:38px;padding:7px 9px;border:1px solid var(--cap-control);border-radius:9px;color:var(--cap-ink);background:var(--cap-surface);font-size:14px;font-weight:400}
+#captivate-mock .cap-field [aria-invalid=true] {border-color:var(--cap-error-border)}
+.cap-field small {color:var(--cap-error);font-weight:600}
+.cap-full {grid-column:1/-1}
+.cap-table-scroll {overflow-x:auto}
+#captivate-mock .cap-table {width:100%;border-collapse:collapse;text-align:left;font-size:13px;color:var(--cap-ink);background:var(--cap-surface)}
+#captivate-mock .cap-table :is(th,td) {padding:11px 10px;border-bottom:1px solid var(--cap-border);color:var(--cap-ink)}
+#captivate-mock .cap-table th {background:var(--cap-panel);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+#captivate-mock .cap-table td {background:var(--cap-surface)}
+#captivate-mock .cap-table tr:last-child td {border-bottom:0}
+.cap-project-back {justify-self:start}
+#cap-dialog {width:min(470px,calc(100vw - 32px));background:var(--cap-surface);color:var(--cap-ink);padding:20px;border:1px solid var(--cap-border);border-radius:18px;margin:auto}
+#cap-dialog::backdrop {background:#041e4299}
+.cap-empty {text-align:center;padding:30px 6px}
+#captivate-mock [hidden] {display:none!important}
+.cap-search {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
