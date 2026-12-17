@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Access Captivate — Sivakumar Ravi</title>
+  <link rel="stylesheet" href="captivate-assets/access.css">
+  <script src="captivate-assets/access.js" defer></script>
+</head>
+<body class="cap-access-page">
+  <main class="cap-access-card">
+    <h1>Captivate</h1>
+    <p>Enter the access code Sivakumar shared with you to open the case study.</p>
+
+    <form id="captivate-access-form" method="post" hidden>
+      <label for="captivate-code">Access code</label>
+      <input id="captivate-code" name="code" type="password" autocomplete="off" autocapitalize="characters"
+             spellcheck="false" required aria-describedby="captivate-access-error">
+      <div id="captivate-access-error" class="cap-access-error" role="alert"></div>
+      <button type="submit" class="cap-access-button cap-access-primary">Open Captivate</button>
+    </form>
+
+    <noscript><p>Enable JavaScript to enter an access code.</p></noscript>
+    <p>Need a code? Email Sivakumar to request access.</p>
+    <div class="cap-access-actions">
+      <a class="cap-access-button cap-access-secondary"
+         href="mailto:siva1790@gmail.com?subject=Request%20access%20to%20Captivate&amp;body=Hi%20Sivakumar%2C%0A%0AI%27d%20like%20to%20request%20access%20to%20your%20Captivate%20case%20study.%0A%0AThank%20you!">Request access</a>
+      <a id="captivate-access-back" class="cap-access-back" href="plain.html#project-gallery">Back to Plain view</a>
+    </div>
+  </main>
+</body>
+</html>
