@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Captivate — Client visit coordination</title>
-  <link rel="stylesheet" href="captivate-assets/captivate.css">
-  <script src="captivate-assets/captivate.js" defer></script>
+  <link rel="stylesheet" href="captivate-assets/captivate.css?v=wcag22">
+  <script src="captivate-assets/captivate.js?v=wcag22" defer></script>
 </head>
 <body>
-<div class="cap-desktop-viewport" role="region" aria-label="Captivate desktop preview" tabindex="0">
 <div id="captivate-mock">
+  <a class="cap-skip" href="#cap-main">Skip to main content</a>
   <header class="cap-top">
     <div class="cap-brand"><span aria-hidden="true"></span>Captivate</div>
     <nav id="cap-nav" aria-label="Primary navigation"></nav>
@@ -21,9 +21,9 @@
       <span id="cap-avatar" class="cap-avatar" aria-hidden="true">RS</span>
     </div>
   </header>
-  <main id="cap-main"></main>
+  <main id="cap-main" tabindex="-1"></main>
+  <div id="cap-announcement" class="cap-visually-hidden" role="status" aria-atomic="true"></div>
   <dialog id="cap-dialog" aria-labelledby="cap-dialog-title"></dialog>
-</div>
 </div>
 </body>
 </html>

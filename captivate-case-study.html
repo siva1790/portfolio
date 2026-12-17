@@ -62,7 +62,16 @@
     .decision{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.decision>div{padding:18px;border-radius:10px;background:#fff;border:1px solid var(--line)}.decision small{display:block;margin-bottom:6px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.decision p{margin:0;font-size:.9rem}
     .ui-visual{margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:#eef2ef}.ui-top{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:15px;border-radius:10px;background:#18211b;color:#fff}.ui-tabs{display:flex;gap:6px;margin:12px 0}.ui-tabs span{padding:8px 11px;border:1px solid #d6ded8;border-radius:8px;background:#fff;font-size:.72rem}.ui-tabs span.active{background:#18211b;color:#fff}.ui-content{padding:20px;border:1px solid #d9e0da;border-radius:12px;background:#fff}.ui-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.ui-card{padding:14px;border-radius:9px;background:#f5f7f5;font-size:.72rem}.ui-card b{display:block;font-size:.85rem}.ui-card .status{display:inline-block;margin-top:8px;padding:3px 6px;border-radius:99px;background:var(--green-soft);color:var(--green-deep);font-size:.62rem;font-weight:700}
     .mapping-table{margin-top:34px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.mapping-row{display:grid;grid-template-columns:1.15fr 1.1fr 1.4fr;border-top:1px solid var(--line)}.mapping-row:first-child{border-top:0;background:#18211b;color:#fff;font-weight:700}.mapping-row>div{padding:17px;border-left:1px solid var(--line)}.mapping-row>div:first-child{border-left:0}.mapping-row p{margin:0;font-size:.88rem}
-    .prototype{width:100%;margin-top:34px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:#fff}.prototype iframe{position:absolute;inset:0;display:block;width:1280px;height:900px;border:0;transform-origin:top left}.prototype-window{position:relative;width:100%;overflow:hidden;background:#f4f6f3;--scroll-thumb-size:20%;--scroll-thumb-top:0%}.prototype-scrollbar{position:absolute;top:8px;right:5px;bottom:8px;z-index:5;width:8px;border-radius:999px;background:rgba(23,33,27,.08);opacity:0;transition:opacity .16s ease;pointer-events:none}.prototype-scrollbar-thumb{position:absolute;top:var(--scroll-thumb-top);right:0;width:100%;height:var(--scroll-thumb-size);min-height:34px;border-radius:999px;background:#858b87;pointer-events:auto;cursor:grab}.prototype-scrollbar-thumb:active{cursor:grabbing}.prototype-window:hover .prototype-scrollbar,.prototype-window:focus-within .prototype-scrollbar,.prototype-window.is-dragging .prototype-scrollbar{opacity:1}.prototype-footer{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:16px 20px;border-top:1px solid var(--line);font-size:.85rem}.prototype-footer a{color:var(--green);font-weight:700}
+    .prototype{width:100%;margin-top:34px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+    .prototype-window{position:relative;width:100%;overflow:hidden;background:#f4f6f3}
+    .prototype iframe{position:absolute;inset:0;display:block;width:1296px;height:900px;border:0;transform-origin:top left}
+    .prototype-footer{display:flex;justify-content:space-between;gap:12px 20px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);font-size:.85rem}
+    .prototype-footer a{display:inline-flex;align-items:center;min-height:32px;color:var(--green-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+    .prototype-footer a:focus-visible{outline:2px solid var(--green-deep);outline-offset:3px}
+    @media(max-width:1024px){
+      .prototype-window{height:clamp(200px,70dvh,700px)}
+      .prototype iframe{position:static;width:100%;height:100%;transform:none!important}
+    }
     .outcome-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}.outcome{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.outcome strong{display:block;margin-bottom:8px;font-family:Arial,Helvetica,sans-serif;font-size:1.2rem}.outcome p{margin:0}
     .next-steps{margin-top:36px;padding:28px;border-radius:var(--radius);background:#18211b;color:#fff}.next-steps h3,.next-steps strong{color:#fff}.next-steps p,.next-steps li{color:#d3dbd5}
     .case-next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:48px;padding-top:34px;border-top:1px solid var(--line)}
@@ -344,11 +353,10 @@
       <div>
         <div class="copy"><p class="eyebrow">Clickable experience</p><h2>The prototype demonstrates a shared platform with role-based workspaces.</h2><p>It includes the requester journey from discovery to service confirmation, plus a role switcher that reveals coordinator, service-owner and admin workspaces inside the same Captivate shell. These views show assignment, SLA risk, service queues, dependency checks and reporting, along with proposed admin tools for locations, services and access.</p></div>
         <div class="prototype">
+          <div class="prototype-footer"><span>Interactive Captivate prototype</span><a href="captivate-design.html">Open full-screen prototype →</a></div>
           <div class="prototype-window">
             <iframe src="captivate-design.html?embedded=1" title="Captivate clickable prototype"></iframe>
-            <div class="prototype-scrollbar" aria-hidden="true"><div class="prototype-scrollbar-thumb"></div></div>
           </div>
-          <div class="prototype-footer"><span>Desktop prototype, scaled to fit the available width.</span><a href="captivate-design.html">Open full-screen prototype →</a></div>
         </div>
       </div>
     </div>
@@ -404,71 +412,24 @@
   </div>
 </footer>
 <script>
-  const nativePrototype = { width: 1280, height: 900 };
+  const prototypeWindow = document.querySelector('.prototype-window');
+  const prototypeFrame = prototypeWindow.querySelector('iframe');
+  const reflowPrototype = window.matchMedia('(max-width: 1024px)');
 
-  function fitEmbeddedPrototype(viewport, maximumScale = 1) {
-    const frame = viewport.querySelector('iframe');
-    if (!frame) return;
-    const scale = Math.min(maximumScale, viewport.clientWidth / nativePrototype.width);
-    frame.style.transform = `scale(${scale})`;
-    frame.style.left = '0';
-    frame.style.top = '0';
-    viewport.style.height = `${nativePrototype.height * scale}px`;
+  function fitEmbeddedPrototype() {
+    if (reflowPrototype.matches) {
+      prototypeFrame.style.removeProperty('transform');
+      prototypeWindow.style.removeProperty('height');
+      return;
+    }
+    const scale = Math.min(1, prototypeWindow.clientWidth / 1296);
+    prototypeFrame.style.transform = `scale(${scale})`;
+    prototypeWindow.style.height = `${900 * scale}px`;
   }
 
-  function fitAllEmbeddedPrototypes() {
-    document.querySelectorAll('.prototype-window').forEach(viewport => fitEmbeddedPrototype(viewport));
-  }
-
-  document.querySelectorAll('.prototype-window').forEach(viewport => {
-    const frame = viewport.querySelector('iframe');
-    const thumb = viewport.querySelector('.prototype-scrollbar-thumb');
-    if (!frame) return;
-    frame.addEventListener('load', () => {
-      frame.contentWindow?.postMessage({ type: 'captivate-scroll-request' }, window.location.origin);
-    });
-
-    if (!thumb) return;
-    let dragStartY = 0;
-    let dragStartRatio = 0;
-
-    thumb.addEventListener('pointerdown', event => {
-      event.preventDefault();
-      viewport.classList.add('is-dragging');
-      thumb.setPointerCapture(event.pointerId);
-      dragStartY = event.clientY;
-      dragStartRatio = Number(viewport.dataset.scrollRatio || 0);
-    });
-    thumb.addEventListener('pointermove', event => {
-      if (!viewport.classList.contains('is-dragging')) return;
-      const track = thumb.parentElement;
-      const travel = Math.max(1, track.clientHeight - thumb.clientHeight);
-      const ratio = Math.min(1, Math.max(0, dragStartRatio + (event.clientY - dragStartY) / travel));
-      frame.contentWindow?.postMessage({ type: 'captivate-scroll-to', ratio }, window.location.origin);
-    });
-    thumb.addEventListener('pointerup', event => {
-      viewport.classList.remove('is-dragging');
-      thumb.releasePointerCapture(event.pointerId);
-    });
-  });
-
-  window.addEventListener('message', event => {
-    if (event.origin !== window.location.origin || event.data?.type !== 'captivate-scroll-state') return;
-    document.querySelectorAll('.prototype-window').forEach(viewport => {
-      const frame = viewport.querySelector('iframe');
-      if (frame?.contentWindow !== event.source) return;
-      const { scrollTop, scrollHeight, clientHeight } = event.data;
-      const maxScroll = Math.max(1, scrollHeight - clientHeight);
-      const visibleRatio = Math.min(1, clientHeight / Math.max(clientHeight, scrollHeight));
-      const scrollRatio = Math.min(1, Math.max(0, scrollTop / maxScroll));
-      viewport.dataset.scrollRatio = scrollRatio;
-      viewport.style.setProperty('--scroll-thumb-size', `${visibleRatio * 100}%`);
-      viewport.style.setProperty('--scroll-thumb-top', `${scrollRatio * (1 - visibleRatio) * 100}%`);
-    });
-  });
-
-  fitAllEmbeddedPrototypes();
-  new ResizeObserver(fitAllEmbeddedPrototypes).observe(document.documentElement);
+  fitEmbeddedPrototype();
+  reflowPrototype.addEventListener('change', fitEmbeddedPrototype);
+  new ResizeObserver(fitEmbeddedPrototype).observe(prototypeWindow);
 </script>
 </body>
 </html>

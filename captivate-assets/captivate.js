@@ -1,13 +1,14 @@
 (() => {
   const params = new URLSearchParams(location.search);
-  const embedded = params.get('embedded') === '1';
-  document.documentElement.classList.toggle('embedded', embedded || params.get('preview') === '1');
+  document.documentElement.classList.toggle('preview', params.get('preview') === '1');
   const root = document.getElementById('captivate-mock');
   const main = root.querySelector('#cap-main');
   const dialog = root.querySelector('#cap-dialog');
   const theme = root.querySelector('#cap-theme');
   const persona = root.querySelector('#cap-role');
   const navigation = root.querySelector('#cap-nav');
+  const announcement = root.querySelector('#cap-announcement');
+  const announce = message => announcement.replaceChildren(document.createTextNode(message));
   const roles = {
     Requester: ['home','RS','My visits'],
     Coordinator: ['operations','CO','Operations'],
@@ -57,15 +58,16 @@
   const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
   const icon = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   const arrow = icon('<path d="M19 12H5m7 7-7-7 7-7"/>');
-  const button = (label, action, style = '') => `<button type="button" class="cap-button cursor-interaction ${style ? 'cap-' + style : ''}" data-action="${action}">${label}</button>`;
+  const button = (label, action, style = '', accessibleName = '') => `<button type="button" class="cap-button cursor-interaction ${style ? 'cap-' + style : ''}" data-action="${action}"${accessibleName?` aria-label="${esc(accessibleName)}"`:''}>${label}</button>`;
+  const filterButton = (label, action, active) => `<button type="button" class="cap-button cursor-interaction" data-action="${action}" aria-pressed="${active}">${esc(label)}</button>`;
   const pill = (label, tone = '') => `<span class="cap-pill ${tone ? 'cap-' + tone : ''}">${label}</span>`;
   const spot = (label, tone = '') => `<span class="cap-spot ${tone ? 'cap-' + tone : ''}" aria-hidden="true">${label}</span>`;
   const section = (title, sub, contents, extra = '') => `<section class="cap-panel ${extra}"><h2>${title}</h2>${sub ? `<p class="cap-sub">${sub}</p>` : ''}${contents}</section>`;
   const head = (eyebrow, title, subtitle, action = '') => `<div class="cap-pagehead"><div>${eyebrow ? `<span class="cap-eyebrow">${eyebrow}</span>` : ''}<h1>${title}</h1><p class="cap-sub">${subtitle}</p></div>${action}</div>`;
   const row = (title, sub, action = '', marker = '') => `<div class="cap-item">${marker}<div><strong>${title}</strong><span class="cap-meta">${sub}</span></div>${action}</div>`;
   const metrics = entries => `<div class="cap-kpis">${entries.map(([n,label,detail]) => `<div class="cap-panel cap-kpi"><strong>${n}</strong><span>${label}</span><small>${detail}</small></div>`).join('')}</div>`;
-  const select = (label, key, value, choices, error = '') => `<label class="cap-field">${label}<select data-key="${key}" ${error ? `aria-invalid="true" aria-describedby="${key}-error"` : ''}>${choices.map(([v,t]) => `<option value="${esc(v)}"${v===value?' selected':''}>${t}</option>`).join('')}</select>${error ? `<small id="${key}-error">${error}</small>` : ''}</label>`;
-  const input = (label,key,value,placeholder='',error='') => `<label class="cap-field">${label}<input data-key="${key}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${error ? `aria-invalid="true" aria-describedby="${key}-error"` : ''}>${error ? `<small id="${key}-error">${error}</small>` : ''}</label>`;
+  const select = (label, key, value, choices, error = '') => `<label class="cap-field"><span id="${key}-label">${label}</span><select data-key="${key}" aria-labelledby="${key}-label" ${error ? `aria-invalid="true" aria-describedby="${key}-error"` : ''}>${choices.map(([v,t]) => `<option value="${esc(v)}"${v===value?' selected':''}>${t}</option>`).join('')}</select>${error ? `<small id="${key}-error">${error}</small>` : ''}</label>`;
+  const input = (label,key,value,placeholder='',error='',required=false) => `<label class="cap-field"><span id="${key}-label">${label}</span><input data-key="${key}" aria-labelledby="${key}-label" value="${esc(value)}" placeholder="${esc(placeholder)}" ${required?'required':''} ${error ? `aria-invalid="true" aria-describedby="${key}-error"` : ''}>${error ? `<small id="${key}-error">${error}</small>` : ''}</label>`;
   const table = (labels, rows) => `<div class="cap-table-scroll"><table class="cap-table"><thead><tr>${labels.map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map((cells)=>`<tr>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
   function dashboard() {
@@ -81,9 +83,9 @@
       + `<div class="cap-layout"><section class="cap-panel"><div class="cap-split"><div><h2>Upcoming visits</h2><p class="cap-sub">Sorted by next action and visit date</p></div></div><div class="cap-list">${visits.map((v,i)=>`<div class="cap-row"><div><strong>${v.name}</strong><span class="cap-meta">${v.offices} · ${v.id}</span></div><div><span class="cap-meta">Visit date${i?'':'s'}</span><strong>${v.date}</strong></div><div><span class="cap-meta">${i?'Services':'Information'}</span><strong>${i===0&&state.sent?'10 of 10 complete':v.progress}</strong></div>${pill(visitStatus(i),i===0&&state.sent?'good':v.tone)}${button(v.action+' →','visit:'+i)}</div>`).join('')}</div></section>
       <section class="cap-panel"><h2>Attention required</h2><p class="cap-sub">Items blocking confirmation</p><div class="cap-list">
         ${state.question ? row('F&B team asked a question','Hosted leadership lunch',button('View','conversation','quiet'),spot('?')) : ''}
-        ${row('Add dietary requirements','Dell Technologies · Lunch in Hyderabad · Due 22 Jun',button('Open','diet','quiet'),spot('!','warn'))}
-        ${row('Technology team has a question','Confirm whether a non-Zoom VC bridge is required.',button('Open','conversation','quiet'),spot('?'))}
-        ${row('Guest list is incomplete','2 visitor profiles still need badge information.',button('Open','attendees','quiet'),spot('↗'))}
+        ${row('Add dietary requirements','Dell Technologies · Lunch in Hyderabad · Due 22 Jun',button('Open','diet','quiet','Open dietary requirements'),spot('!','warn'))}
+        ${row('Technology team has a question','Confirm whether a non-Zoom VC bridge is required.',button('Open','conversation','quiet','Open technology team question'),spot('?'))}
+        ${row('Guest list is incomplete','2 visitor profiles still need badge information.',button('Open','attendees','quiet','Open guest list'),spot('↗'))}
         <div class="cap-alert cap-good"><strong>Planning a visit soon?</strong><p>Submit preliminary details at least 2 business days before the visit. Individual services may need more lead time.</p></div>
       </div></section></div>`;
   }
@@ -118,9 +120,9 @@
     return head('New visit · Autosaved just now','Request preliminary support','Share what you know now. Attendees, sessions and detailed services can be added later.')
     + `<div class="cap-layout cap-layout-alt">${section('Plan a visit','',`<div class="cap-list">${[['Preliminary details','Required now'],['Attendees','Can be added later'],['Sessions & services','Can be added later'],['Review request','']].map(([l,s],i)=>row(l,s,'',spot(i+1,i?'':'good'))).join('')}</div>`)}
     <div class="cap-stack">${section('About the visit','',`<div class="cap-list cap-field-grid">
-    ${input('Client organisation *','draft.client',d.client)}${select('Visit type','draft.type',d.type,[['Leadership visit','Leadership visit'],['Workshop','Workshop'],['Client immersion','Client immersion']])}
+    ${input('Client organisation *','draft.client',d.client,'','',true)}${select('Visit type','draft.type',d.type,[['Leadership visit','Leadership visit'],['Workshop','Workshop'],['Client immersion','Client immersion']])}
     ${input('Executive sponsor / hosting leader','draft.sponsor',d.sponsor)}${input('Business area','draft.area',d.area)}
-    <label class="cap-field cap-full">What should this visit achieve? *<textarea rows="3" data-key="draft.objective">${esc(d.objective)}</textarea></label></div>`)}
+    <label class="cap-field cap-full"><span id="cap-objective-label">What should this visit achieve? *</span><textarea rows="3" data-key="draft.objective" aria-labelledby="cap-objective-label" required>${esc(d.objective)}</textarea></label></div>`)}
     ${section('Locations and dates','Add each city or office the visitors will attend.',`<div class="cap-list">${row('Hyderabad — Towers 1 & 2','05–06 Jul 2026 · 09:00 AM · 15 attendees')}${row('Bengaluru — Vista','07–08 Jul 2026 · 10:00 AM · 18 attendees')}</div>`)}
     ${section('Expected support','Choose broad categories now. Detailed requirements come later.',`<div class="cap-actions cap-list">${['Meeting spaces','Technology','Visitor access','Food & refreshments'].map(x=>pill(x,'good')).join('')}</div>`)}
     <div class="cap-alert"><strong>48h</strong> · Your first location is 16 days away. The coordination team will respond within 48 hours.</div>
@@ -143,7 +145,7 @@
       + (people.length ? section('Guest list','',`<div class="cap-list">${table(['Person','Type','Attending','Access readiness','Actions'],
         people.map(([name,role,type,attending,status],index)=>[
           `<strong>${esc(name)}</strong><br><span class="cap-meta">${esc(role)}</span>`,esc(type),esc(attending),
-          pill(status,status==='ID detail needed'?'warn':'good'),button('Edit','edit-attendee:'+index,'quiet')
+          pill(status,status==='ID detail needed'?'warn':'good'),button('Edit','edit-attendee:'+index,'quiet','Edit attendee: '+name)
         ]))}</div>`) : section('Guest list','',
         `<div class="cap-empty"><strong>No attendees yet</strong><p>Add visitors, hosts, or local attendees to start building the guest list.</p>${button('+ Add attendee','add-attendee','quiet')}</div>`));
   }
@@ -153,7 +155,7 @@
     const cityIndex = cities.indexOf(state.city);
     const local = sessions.map((session,index)=>[session,index]).filter(([session])=>session[5]===state.city);
     return head('Visit itinerary','Locations & sessions','Build the visit itinerary before configuring support.',cityIndex>=0?button('+ Add session','add-session','primary'):'')
-      + (state.visit===0 ? `<div class="cap-actions">${cities.map((city,index)=>button(esc(city),'city:'+index,cityIndex===index?'primary':'')).join('')}${button('+ Add location','add-itinerary-location')}</div>` : '')
+      + (state.visit===0 ? `<div class="cap-actions">${cities.map((city,index)=>filterButton(city,'city:'+index,cityIndex===index)).join('')}${button('+ Add location','add-itinerary-location')}</div>` : '')
       + (cityIndex<0 ? section('Your itinerary is empty','Add a location to start building your visit itinerary.','')
         : section(esc(state.city)+' itinerary',state.city==='Hyderabad'?'Towers 1 & 2 · Local coordinator: Neha Kapoor':'',
           `<div class="cap-list">${local.length ? local.map(([[name,date,time,people,room],index])=>
@@ -298,7 +300,7 @@
               esc(location.name),esc(location.city),location.spaces,location.capacity,
               pill(esc(location.readiness),location.readiness==='Ready'?'good':location.readiness==='Draft'?'':'warn'),
               pill(location.status,location.status==='Active'?'good':''),
-              button('Edit location','admin-edit-location:'+index,'quiet')
+              button('Edit location','admin-edit-location:'+index,'quiet','Edit location: '+location.name)
             ])));
       }
       case 'Access':
@@ -311,7 +313,7 @@
             adminPeople.map((person,index)=>[
               esc(person.name),esc(person.role),esc(person.services||'None'),esc(person.locations),
               pill(person.status,person.status==='Active'?'good':''),
-              button('Edit access','admin-edit-person:'+index,'quiet')
+              button('Edit access','admin-edit-person:'+index,'quiet','Edit access: '+person.name)
             ])));
       default:
         return head('Proposed','Performance','How the shared platform is working across service teams.') + placeholder
@@ -339,7 +341,7 @@
         <label class="cap-field">Search services<input type="search" name="query" value="${esc(state.catalogQuery)}" placeholder="Search rooms, catering, technology…"></label>
         <button type="submit" class="cap-button cap-primary">Search</button>
       </form>
-      <div class="cap-split"><div class="cap-actions">${categories.map(c=>button(c,'category:'+c,c===state.catalog?'primary':'')).join('')}</div>
+      <div class="cap-split"><div class="cap-actions">${categories.map(c=>filterButton(c,'category:'+c,c===state.catalog)).join('')}</div>
       <span class="cap-meta">${items.length} ${items.length===1?'service':'services'}</span></div>
       <div class="cap-field-grid">
         ${items.map(([n,c,d,t,a])=>section(n,d,`<div class="cap-list">${pill(c)}<p><strong>Lead time</strong> · ${t} business days<br><strong>Available in</strong> · ${a}</p>${button('View details','catalog-details:'+catalog.findIndex(item=>item[0]===n))} ${n===catalog[0][0]?button('Add to visit','add-space','primary'):''}</div>`)).join('')}
@@ -399,16 +401,36 @@
     main.innerHTML = tabs.some(([p])=>p===state.page)
       ? visitHeader()+`<div class="cap-stack" role="tabpanel" id="cap-workspace" aria-labelledby="cap-tab-${state.page}">${content}</div>`
       : content;
+    updateTableScroll();
   }
+
+  function updateTableScroll() {
+    for (const scroller of main.querySelectorAll('.cap-table-scroll')) {
+      const overflow = scroller.scrollWidth > scroller.clientWidth;
+      if (overflow) {
+        const title = scroller.closest('section')?.querySelector('h2')?.textContent || 'Data';
+        scroller.tabIndex = 0;
+        scroller.setAttribute('role','region');
+        scroller.setAttribute('aria-label',title+' table, scroll horizontally');
+      } else {
+        for (const attribute of ['tabindex','role','aria-label']) scroller.removeAttribute(attribute);
+      }
+    }
+  }
+
   function go(page, focus = true) {
+    const control = document.activeElement?.closest('button[data-action]');
+    const previousAction = control?.dataset.action;
     state.page=page;
     writeRoute();
     render();
-    if(focus) {
+    if (focus) {
       window.scrollTo({top:0});
       const heading = main.querySelector('h1');
       heading.tabIndex=-1;
       heading.focus({preventScroll:true});
+    } else if (previousAction) {
+      root.querySelector(`button[data-action="${CSS.escape(previousAction)}"]`)?.focus({preventScroll:true});
     }
   }
   function setTheme(mode) {
@@ -432,7 +454,8 @@
       const values = Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,value.trim()]));
       state.adminMessage = onSave(values) ?? '';
       dialog.close();
-      go(state.page);
+      go(state.page,false);
+      announce(state.adminMessage || 'Changes saved.');
     };
     dialog.querySelector('[data-admin-save]').addEventListener('click',save);
     form.addEventListener('submit',event=>event.preventDefault());
@@ -529,11 +552,33 @@
     for(const key of adminFields) delete state[key];
     state.adminSaved=false;
   }
+  function showRequiredError(field, id, message) {
+    let error = document.getElementById(id);
+    if (!error) {
+      error = document.createElement('small');
+      error.id = id;
+      field.after(error);
+    }
+    error.textContent = message;
+    field.setAttribute('aria-invalid','true');
+    field.setAttribute('aria-describedby',id);
+    field.focus();
+    if (!dialog.open) announce(message);
+  }
+
   const actions = {
     diet() {setRequester();go('services')},
     guest() {setRequester();go('attendees')},
     close() {dialog.close()},
     create() {
+      if (!state.draft.client.trim()) {
+        showRequiredError(main.querySelector('[data-key="draft.client"]'),'cap-client-error','Enter the client organisation.');
+        return;
+      }
+      if (!state.draft.objective.trim()) {
+        showRequiredError(main.querySelector('[data-key="draft.objective"]'),'cap-objective-error','Enter a visit objective.');
+        return;
+      }
       openDialog('Preliminary request','Create the visit workspace?',
         '<p>This sends the basic visit information to the coordination team.</p><div class="cap-alert cap-warn"><strong>Not yet confirmed</strong><p>No individual service is reserved until its service team reviews it.</p></div>',
         button('Go back','close')+button('Create workspace','created','primary'));
@@ -577,6 +622,7 @@
       state.sent=true;
       activity('Final requirements submitted','Your requirements were routed to eight service teams.');
       go('review');
+      announce('Requirements sent successfully.');
     },
     assign() {
       state.assigned=true;
@@ -591,12 +637,16 @@
     ask() {
       if(state.question) return actions.conversation();
       openDialog('Service owner action','Ask a focused question',
-        '<p>This question appears in the requester workspace and stays attached to the service.</p><label class="cap-field">Question<textarea rows="3" id="cap-question">Can you confirm dietary restrictions for the 22 lunch attendees?</textarea></label>',
+        '<p>This question appears in the requester workspace and stays attached to the service.</p><label class="cap-field"><span id="cap-question-label">Question</span><textarea rows="3" id="cap-question" aria-labelledby="cap-question-label" required>Can you confirm dietary restrictions for the 22 lunch attendees?</textarea></label>',
         button('Cancel','close')+button('Send question','send-question','primary'));
     },
     'send-question'() {
-      const question=dialog.querySelector('textarea').value.trim();
-      if(!question) {dialog.querySelector('textarea').focus();return}
+      const field=dialog.querySelector('#cap-question');
+      const question=field.value.trim();
+      if (!question) {
+        showRequiredError(field,'cap-question-error','Enter a question for the requester.');
+        return;
+      }
       dialog.close();
       state.question=true;
       activity('F&B team asked a question',question);
@@ -661,6 +711,7 @@
       adminFields.forEach((key,i)=>{values[i]=state[key]??values[i]});
       state.adminSaved=true;
       go('admin-services',false);
+      announce('Service changes saved.');
     },
     'reset-admin'() {resetAdmin();go('admin-services',false)}
   };
@@ -698,6 +749,15 @@
     admin(value) {state.admin=value;go('admin')},
     'admin-row'(value) {state.adminRow=Number(value);resetAdmin();go('admin-services',false)}
   };
+  root.addEventListener('input',event=>{
+    const field=event.target;
+    if (!field.matches('[aria-invalid="true"]') || !field.value.trim()) return;
+    const errorId=field.getAttribute('aria-describedby');
+    if (errorId) document.getElementById(errorId)?.remove();
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  });
+
   root.addEventListener('click',event=>{
     const control=event.target.closest('button[data-action]');
     if(!control) return;
@@ -726,6 +786,7 @@
     state.catalogQuery=event.target.elements.query.value;
     go('library',false);
     main.querySelector('#cap-catalog-search input')?.focus({preventScroll:true});
+    announce(main.querySelector('.cap-split > .cap-meta').textContent);
   });
   main.addEventListener('input',event=>{
     const key=event.target.dataset.key;
@@ -736,7 +797,8 @@
   persona.addEventListener('change',()=>{
     state.role=persona.value;
     state.adminMessage='';
-    go(roles[state.role][0]);
+    go(roles[state.role][0],false);
+    announce(state.role+' workspace. '+main.querySelector('h1').textContent);
   });
   theme.addEventListener('click',()=>{
     const mode=root.dataset.theme==='dark'?'light':'dark';
@@ -749,29 +811,12 @@
   setTheme(savedTheme==='dark'||savedTheme==='light'?savedTheme:systemDark?'dark':'light');
   readRoute();
   render();
+  window.addEventListener('resize',updateTableScroll);
+  document.fonts.ready.then(updateTableScroll);
   window.addEventListener('popstate',()=>{
     if (dialog.open) dialog.close();
     readRoute();
     render();
   });
 
-  if (embedded && window.parent!==window) {
-    function reportScroll() {
-      const {scrollHeight,clientHeight}=document.documentElement;
-      window.parent.postMessage({type:'captivate-scroll-state',scrollTop:window.scrollY,scrollHeight,clientHeight},location.origin);
-    }
-    window.addEventListener('message',event=>{
-      if (event.source!==window.parent||event.origin!==location.origin) return;
-      if (event.data?.type==='captivate-scroll-request') reportScroll();
-      if (event.data?.type==='captivate-scroll-to'&&Number.isFinite(event.data.ratio)) {
-        const ratio=Math.max(0,Math.min(1,event.data.ratio));
-        const {scrollHeight,clientHeight}=document.documentElement;
-        window.scrollTo({top:Math.max(0,scrollHeight-clientHeight)*ratio});
-      }
-    });
-    window.addEventListener('scroll',reportScroll,{passive:true});
-    window.addEventListener('resize',reportScroll);
-    new ResizeObserver(reportScroll).observe(root);
-    reportScroll();
-  }
 })();

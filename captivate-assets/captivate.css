@@ -1,17 +1,17 @@
 body {margin:0;background:#f4f9fc}
-body:has([data-theme=dark]) {background:#08172d}
-html.embedded {scrollbar-width:none}
-html.embedded::-webkit-scrollbar {display:none}
+html:has(#captivate-mock[data-theme=dark]) {color-scheme:dark}
+body:has(#captivate-mock[data-theme=dark]) {background:#08172d}
+html.preview {scrollbar-width:none}
+html.preview::-webkit-scrollbar {display:none}
 @font-face{font-family:CaptivateInter;src:url(captivate-inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-.cap-desktop-viewport {width:100%;overflow-x:auto}
 #captivate-mock {
-  width:1280px;
+  width:min(100%,1280px);
   --cap-page-a:#f4f9fc; --cap-page-b:#f7f9f2; --cap-surface:#fff; --cap-panel:#f7f9f2;
   --cap-ink:#222; --cap-title:#041e42; --cap-muted:#53565a; --cap-link:#005587;
   --cap-border:#dce3ea; --cap-control:#75787b; --cap-success:#046a38; --cap-success-bg:#f1f6e4;
   --cap-info:#e3f3fd; --cap-warning:#a05b00; --cap-warning-bg:#fff4dc;
   --cap-error:#9b2c22; --cap-error-bg:#fbe3e1; --cap-error-border:#a43a3a;
-  --cap-primary:#046a38; --cap-white:#fff; --cap-tab:#041e42; --cap-focus:#005587;
+  --cap-primary:#046a38; --cap-primary-border:var(--cap-primary); --cap-white:#fff; --cap-tab:#041e42; --cap-focus:#005587;
   --cap-nav-a:#041e42; --cap-nav-b:#005587; --cap-nav-panel:#0a2a55; --cap-nav-border:#8fa6c4;
   --cap-nav-text:#d0d0ce; --cap-accent:#86bc25; --cap-shadow:0 5px 20px #041e4209;
   --cap-hero:linear-gradient(110deg,var(--cap-success-bg),var(--cap-info));
@@ -25,7 +25,7 @@ html.embedded::-webkit-scrollbar {display:none}
   --cap-border:#25405f; --cap-control:#6b82a3; --cap-success:#a4d037; --cap-success-bg:#14301f;
   --cap-info:#0f3550; --cap-warning:#f5b642; --cap-warning-bg:#3a2d0a;
   --cap-error:#ff8a80; --cap-error-bg:#3a1512; --cap-error-border:#b94a4a;
-  --cap-tab:#0076a8; --cap-focus:#62b5e5; --cap-shadow:0 5px 20px #0002;
+  --cap-primary-border:var(--cap-accent); --cap-tab:#0076a8; --cap-focus:#62b5e5; --cap-shadow:0 5px 20px #0002;
   --cap-hero:linear-gradient(110deg,#12301f,#0f2b45); color-scheme:dark;
 }
 #captivate-mock *,#captivate-mock *::before,#captivate-mock *::after {box-sizing:border-box}
@@ -35,7 +35,7 @@ html.embedded::-webkit-scrollbar {display:none}
 #captivate-mock h3 {font-size:15px;line-height:1.35}
 #captivate-mock :is(button,input,select,textarea) {font:inherit}
 #captivate-mock button {color:inherit}
-#captivate-mock :is(button,input,select,textarea,summary):focus-visible {outline:2px solid var(--cap-focus);outline-offset:2px}
+#captivate-mock :is(a,button,input,select,textarea,summary,.cap-table-scroll):focus-visible {outline:2px solid var(--cap-focus);outline-offset:2px}
 #captivate-mock .cap-top :focus-visible {outline-color:var(--cap-white)}
 .cap-top {min-height:68px;padding:10px 32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;color:var(--cap-white);background:linear-gradient(90deg,var(--cap-nav-a),var(--cap-nav-b))}
 .cap-brand,.cap-tools,.cap-split {display:flex;align-items:center;gap:10px}
@@ -46,7 +46,7 @@ html.embedded::-webkit-scrollbar {display:none}
 #captivate-mock .cap-navitem {color:var(--cap-nav-text);background:none;border:0;border-radius:9px;min-height:41px;padding:0 11px;font-size:12px;font-weight:700;white-space:nowrap}
 #captivate-mock .cap-navitem[aria-current] {color:var(--cap-white);background:var(--cap-nav-a);box-shadow:inset 0 0 0 .75px var(--cap-accent)}
 #captivate-mock .cap-role span {color:var(--cap-nav-text);display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
-#captivate-mock .cap-role select {color:var(--cap-white);background:var(--cap-nav-b);border:0;border-radius:3px;font-size:13px;font-weight:700;max-width:135px}
+#captivate-mock .cap-role select {color:var(--cap-white);background:var(--cap-nav-b);border:1px solid var(--cap-nav-border);border-radius:5px;min-height:28px;padding:2px 4px;font-size:13px;font-weight:700;max-width:150px}
 .cap-avatar {display:grid;place-items:center;min-width:34px;height:34px;border-radius:999px;background:var(--cap-accent);color:var(--cap-nav-a);font-weight:800;font-size:12px}
 #captivate-mock .cap-icon {display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--cap-nav-border);border-radius:50%;color:var(--cap-white);background:var(--cap-nav-panel)}
 .cap-icon svg {width:18px;height:18px}
@@ -82,9 +82,9 @@ html.embedded::-webkit-scrollbar {display:none}
 .cap-alert {padding:13px 14px;border-radius:10px;background:var(--cap-info);color:var(--cap-link)}
 .cap-alert.cap-error {background:var(--cap-error-bg);color:var(--cap-error)}
 #captivate-mock .cap-button {display:inline-flex;justify-content:center;align-items:center;gap:5px;min-height:38px;padding:7px 11px;border:1px solid var(--cap-control);border-radius:9px;background:var(--cap-surface);font-size:12px;font-weight:750;text-align:center}
-#captivate-mock .cap-primary {background:var(--cap-primary);color:var(--cap-white);border-color:var(--cap-primary)}
+#captivate-mock .cap-primary {background:var(--cap-primary);color:var(--cap-white);border-color:var(--cap-primary-border)}
 #captivate-mock .cap-quiet {min-height:34px;border-color:transparent;background:transparent;color:var(--cap-link);padding:5px 1px}
-#captivate-mock button:not(:disabled):hover {filter:brightness(.92)}
+#captivate-mock button:not(:disabled):hover {box-shadow:inset 0 0 0 1px currentColor}
 #captivate-mock button:disabled {opacity:.57}
 .cap-split {justify-content:space-between;min-width:0}
 .cap-visit {justify-content:flex-start}
@@ -108,15 +108,60 @@ html.embedded::-webkit-scrollbar {display:none}
 #captivate-mock .cap-field [aria-invalid=true] {border-color:var(--cap-error-border)}
 .cap-field small {color:var(--cap-error);font-weight:600}
 .cap-full {grid-column:1/-1}
-.cap-table-scroll {overflow-x:auto}
+.cap-table-scroll {max-width:100%;overflow-x:auto}
 #captivate-mock .cap-table {width:100%;border-collapse:collapse;text-align:left;font-size:13px;color:var(--cap-ink);background:var(--cap-surface)}
 #captivate-mock .cap-table :is(th,td) {padding:11px 10px;border-bottom:1px solid var(--cap-border);color:var(--cap-ink)}
 #captivate-mock .cap-table th {background:var(--cap-panel);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
 #captivate-mock .cap-table td {background:var(--cap-surface)}
 #captivate-mock .cap-table tr:last-child td {border-bottom:0}
 .cap-project-back {justify-self:start}
-#cap-dialog {width:min(470px,calc(100vw - 32px));background:var(--cap-surface);color:var(--cap-ink);padding:20px;border:1px solid var(--cap-border);border-radius:18px;margin:auto}
+#cap-dialog {width:min(470px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--cap-surface);color:var(--cap-ink);padding:20px;border:1px solid var(--cap-border);border-radius:18px;margin:auto}
 #cap-dialog::backdrop {background:#041e4299}
 .cap-empty {text-align:center;padding:30px 6px}
 #captivate-mock [hidden] {display:none!important}
 .cap-search {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+
+/* The 1280px desktop composition stays in place whenever it fits.
+   Reflow the controls and text when a narrow window or browser zoom needs it. */
+.cap-visually-hidden,.cap-skip:not(:focus) {
+  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+.cap-skip:focus {
+  position:absolute;inset:8px auto auto 8px;z-index:2;
+  padding:8px 12px;border-radius:5px;color:var(--cap-link);background:var(--cap-surface)
+}
+#captivate-mock :is(button,summary) {min-width:24px}
+#captivate-mock details summary {min-height:24px}
+#captivate-mock .cap-button[aria-pressed=true] {background:var(--cap-tab);color:var(--cap-white);border-color:var(--cap-tab)}
+@media (max-width: 1000px) {
+  .cap-top {grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;padding-inline:20px}
+  #cap-nav {grid-row:2;grid-column:1/-1}
+  .cap-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cap-layout,.cap-layout-alt,.cap-hero-grid {grid-template-columns:minmax(0,1fr)}
+  #cap-main {padding-inline:20px}
+  .cap-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cap-row > :first-child {grid-column:1/-1}
+  .cap-row > :last-child {justify-self:start}
+}
+@media (max-width: 550px) {
+  .cap-top {padding-inline:14px}
+  .cap-avatar {display:none}
+  #cap-main {padding:18px 12px}
+  .cap-pagehead,.cap-split,.cap-item {flex-wrap:wrap}
+  .cap-visit > .cap-pill,.cap-item > :last-child:is(button,.cap-pill) {margin-left:0}
+  .cap-field-grid,.cap-three,.cap-mini-grid {grid-template-columns:minmax(0,1fr)}
+  .cap-panel {padding:15px}
+  .cap-kpi {overflow-wrap:anywhere}
+  #captivate-mock .cap-search {grid-template-columns:minmax(0,1fr)}
+  #captivate-mock .cap-search > button {justify-self:start}
+  #captivate-mock :is(body,p,h1,h2,h3,td,th,.cap-field,.cap-sub) {overflow-wrap:anywhere}
+  #captivate-mock .cap-table {min-width:600px}
+}
+@media (forced-colors: active) {
+  #captivate-mock :is(.cap-navitem[aria-current],.cap-tab[aria-selected=true],.cap-button[aria-pressed=true]) {
+    outline:1px solid Highlight;outline-offset:-2px
+  }
+  #captivate-mock :is(a,button,input,select,textarea,summary,.cap-table-scroll):focus-visible {
+    outline:2px solid Highlight;outline-offset:2px
+  }
+}
